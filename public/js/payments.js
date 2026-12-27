@@ -1,26 +1,29 @@
-/* Telepathy — Paymob (Egypt) + Stripe payments client */
+/* Telepathy — Paymob (Egypt) + Stripe + TPAY wallets payments client */
 (function (global) {
   'use strict';
 
-  let paymobEnabled = false;  let stripeEnabled = false;
+  let paymobEnabled = false;  let stripeEnabled = false;  let tpayEnabled = false;
 
   async function loadPaymentSettings() {
     if (!global.TPCodes || !TPCodes.getSettings) {
-      return { paymobEnabled: false, stripeEnabled: false, cardEnabled: false };
+      return { paymobEnabled: false, stripeEnabled: false, cardEnabled: false, tpayEnabled: false };
     }
     try {
       const s = await TPCodes.getSettings();
       paymobEnabled = s.paymobEnabled === true || s.paymobEnabled === 'true';
       stripeEnabled = s.stripeEnabled === true || s.stripeEnabled === 'true';
+      // Wallet button needs both the toggle and the SDK URL from TPAY onboarding.
+      tpayEnabled = (s.tpayEnabled === true || s.tpayEnabled === 'true') && !!String(s.tpaySdkUrl || '').trim();
       return {
         paymobEnabled,
         stripeEnabled,
+        tpayEnabled,
         cardEnabled: paymobEnabled || stripeEnabled,
         currency: s.currency || 'EGP',
         paymobPublicKey: s.paymobPublicKey || '',
       };
     } catch (_) {
-      return { paymobEnabled: false, stripeEnabled: false, cardEnabled: false };
+      return { paymobEnabled: false, stripeEnabled: false, cardEnabled: false, tpayEnabled: false };
     }
   }
 
@@ -46,6 +49,12 @@
       document.querySelector((opts.dividerSelector || '#payMethods .pay-divider'));
     const waBtn = document.getElementById(opts.waBtnId || 'payWhatsAppBtn');
     if (waBtn) waBtn.style.display = '';
+    const walletOn = opts.tpayEnabled !== undefined ? !!opts.tpayEnabled : tpayEnabled;
+    const walletBtn = document.getElementById(opts.tpayBtnId || 'payTpayBtn');
+    if (walletBtn) {
+      walletBtn.style.display = (isIndividual && walletOn) ? '' : 'none';
+      walletBtn.disabled = !walletOn;
+    }
     if (stripeBtn) {
       stripeBtn.style.display = isIndividual ? '' : 'none';
       stripeBtn.disabled = !enabled;
@@ -120,6 +129,14 @@
     window.location.href = url;
   }
 
+  /** Wallet (TPAY) checkout runs on our own page — the SDK needs our DOM. */
+  function startWalletCheckout(orderId, opts) {
+    const q = new URLSearchParams({ order: String(orderId || '') });
+    if (opts && opts.promoCode) q.set('promo', String(opts.promoCode).trim());
+    if (opts && opts.lang === 'en') q.set('lang', 'en');
+    window.location.assign('/wallet-pay?' + q.toString());
+  }
+
   async function startCardCheckout(orderId, settings, opts) {
     settings = settings || await loadPaymentSettings();
     const provider = activeCardProvider(settings);
@@ -143,6 +160,7 @@
         : 'تعذّر بدء الدفع — حاول مجدداً أو تواصل مع الدعم',      functions_not_loaded: 'جاري تحميل نظام الدفع — أعد المحاولة',
       checkout_failed: 'تعذّر فتح صفحة الدفع',
       card_disabled: 'الدفع الإلكتروني غير مفعّل — استخدم واتساب',
+      wallet_disabled: 'الدفع بالمحفظة غير مفعّل — استخدم واتساب',
     };
     if (map[code]) return map[code];
     if (rawMsg && rawMsg.toLowerCase() !== 'internal') return rawMsg;
@@ -171,6 +189,7 @@
     startPaymobCheckout,
     startStripeCheckout,
     startCardCheckout,
+    startWalletCheckout,
     friendlyError,
     orderErrorMessage,
   };

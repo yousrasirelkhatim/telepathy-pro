@@ -735,6 +735,53 @@
         </div>
       </div>
 
+      <!-- TPAY Mobile — wallets (Egypt, one-time) -->
+      <div class="panel" id="tpayPanel">
+        <div class="panel-h"><h2>📱 TPAY — الدفع بالمحفظة (مصر · مرة واحدة)</h2></div>
+        <p style="margin:-4px 0 14px;color:rgba(255,255,255,.55);font-size:.88rem;line-height:1.7">
+          فودافون كاش · أورانج · اتصالات · WE. السعر بيتحدد من السيرفر من باقة <b>individual</b> — غيّر السعر من قسم الباقات تحت.
+          البطاقات <b>لا تُفعَّل</b> إلا بعد إشعار TPAY الموقّع وبنفس المبلغ.
+        </p>
+        <div id="tpayStatusBox" style="margin-bottom:14px;padding:14px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);font-size:.84rem;line-height:1.8"></div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+            <input type="checkbox" id="setTpayEnabled" style="width:18px;height:18px" />
+            <span>تفعيل الدفع بالمحفظة للعملاء</span>
+          </label>
+          <div>
+            <label style="font-size:.9rem;font-weight:700">رابط TPAY SDK (من فريق TPAY — Sandbox أو Live)</label>
+            <input type="text" id="setTpaySdkUrl" placeholder="https://..." dir="ltr" autocomplete="off"
+              style="display:block;width:100%;margin-top:8px;padding:10px 12px;font-family:ui-monospace,monospace;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0d0a25;color:#fff" />
+          </div>
+          <div>
+            <label style="font-size:.9rem;font-weight:700">Catalog (productCatalogName من TPAY)</label>
+            <input type="text" id="setTpayCatalog" placeholder="teleplay-catalog" dir="ltr" maxlength="80" autocomplete="off"
+              style="display:block;width:100%;margin-top:8px;padding:10px 12px;font-family:ui-monospace,monospace;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0d0a25;color:#fff" />
+          </div>
+        </div>
+        <div style="margin-top:14px;padding:14px;border-radius:12px;background:rgba(34,211,238,.08);border:1px dashed rgba(34,211,238,.3);font-size:.82rem;line-height:1.75;color:rgba(255,255,255,.7)">
+          <b style="color:#22d3ee">المفاتيح السرية:</b> <code style="direction:ltr">TPAY_PUBLIC_KEY</code> و <code style="direction:ltr">TPAY_PRIVATE_KEY</code> على السيرفر فقط (Functions env) — لا تُكتب هنا أبداً.<br>
+          <b style="color:#22d3ee">Notification URL</b> — ابعته لفريق TPAY:<br>
+          <code id="tpayWebhookUrl" style="direction:ltr;font-size:.78rem;word-break:break-all">https://us-central1-four-fruits-fun.cloudfunctions.net/tpayWebhook</code>
+          <button type="button" class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="copyTpayWebhook()">📋 نسخ</button>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="saveTpaySettings()">💾 حفظ إعدادات TPAY</button>
+          <button class="btn btn-ghost" onclick="refreshTpayStatus()">🔄 تحقق الجاهزية</button>
+        </div>
+        <details style="margin-top:16px">
+          <summary style="cursor:pointer;font-weight:700">🔗 ربط دفعة يدوياً (العميل دفع وقفل الصفحة)</summary>
+          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:10px">
+            <input type="text" id="tpayRecOrder" placeholder="ORD-XXXXXXXX" dir="ltr"
+              style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0d0a25;color:#fff" />
+            <input type="text" id="tpayRecTxn" placeholder="TPAY transactionId" dir="ltr"
+              style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0d0a25;color:#fff" />
+            <button class="btn btn-primary btn-sm" onclick="reconcileTpay()">ربط</button>
+          </div>
+          <p style="margin:8px 0 0;font-size:.78rem;color:rgba(255,255,255,.5)">بيتحقق من إشعار TPAY الموقّع ومن المبلغ قبل التفعيل.</p>
+        </details>
+      </div>
+
       <!-- Add / Edit Package -->
       <div class="panel">
         <div class="panel-h"><h2 id="pkgFormTitle">➕ إضافة باقة للصفحة الرئيسية</h2></div>
@@ -1077,7 +1124,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
-<script src="/js/codes.js?v=115"></script>
+<script src="/js/codes.js?v=116"></script>
 <script src="/js/phone-auth.js?v=115"></script>
 <script src="/js/account.js?v=115"></script>
 <script>
@@ -2912,8 +2959,12 @@
       const pint = document.getElementById('setPaymobIntegration'); if (pint) pint.value = s.paymobIntegrationIds || '';
       const pcur = document.getElementById('setPaymobCurrency'); if (pcur) pcur.value = s.paymobCurrency || 'EGP';
       const prate = document.getElementById('setPaymobEgpRate'); if (prate) prate.value = s.paymobEgpRate || '50';
+      const te = document.getElementById('setTpayEnabled'); if (te) te.checked = !!s.tpayEnabled;
+      const tsu = document.getElementById('setTpaySdkUrl'); if (tsu) tsu.value = s.tpaySdkUrl || '';
+      const tca = document.getElementById('setTpayCatalog'); if (tca) tca.value = s.tpayCatalog || '';
       fixPaymobFieldsFromSettings(s);
       refreshPaymobStatus();
+      refreshTpayStatus();
     } catch(e) { console.warn(e); }
   }
   function fixPaymobFieldsFromSettings(s) {
@@ -2987,6 +3038,64 @@
       toast('✓ تم حفظ إعدادات Paymob');
       refreshPaymobStatus();
     } catch (e) { toast('فشل الحفظ: ' + (e.message || e), true); }
+  }
+  async function refreshTpayStatus() {
+    const box = document.getElementById('tpayStatusBox');
+    if (!box) return;
+    box.innerHTML = '<div class="empty" style="padding:8px">⏳ جاري التحقق...</div>';
+    let server = null;
+    try {
+      const fn = firebase.app().functions('us-central1').httpsCallable('getTpaySetupStatus');
+      server = (await fn({})).data || null;
+    } catch (_) { server = null; }
+    const enabled = !!document.getElementById('setTpayEnabled')?.checked;
+    const sdk = /^https:\/\//.test((document.getElementById('setTpaySdkUrl')?.value || '').trim());
+    const cat = !!(document.getElementById('setTpayCatalog')?.value || '').trim();
+    if (server && server.webhookUrl && document.getElementById('tpayWebhookUrl')) {
+      document.getElementById('tpayWebhookUrl').textContent = server.webhookUrl;
+    }
+    const pkg = server && server.package;
+    const ready = !!(server && server.publicKey && server.privateKey) && sdk && cat;
+    box.innerHTML = '<b style="color:#fff">قائمة الجاهزية:</b><div style="margin-top:8px">'
+      + paymobCheckItem(!!(server && server.publicKey), 'TPAY_PUBLIC_KEY (Firebase — سري)')
+      + paymobCheckItem(!!(server && server.privateKey), 'TPAY_PRIVATE_KEY (Firebase — سري)')
+      + paymobCheckItem(sdk, 'رابط SDK')
+      + paymobCheckItem(cat, 'Catalog')
+      + paymobCheckItem(enabled, 'مفعّل للعملاء')
+      + '</div>'
+      + (pkg ? '<div style="margin-top:8px">💰 السعر اللي السيرفر هيحصّله: <b style="color:#ff3b3b">' + escapeHtml(pkg.price) + ' ' + escapeHtml(pkg.currency) + '</b> — ' + escapeHtml(pkg.sessionsPerCode) + ' جلسات</div>' : '')
+      + '<div style="margin-top:10px;padding:10px;border-radius:10px;background:' + (ready && enabled ? 'rgba(34,197,94,.12)' : 'rgba(251,191,36,.1)') + '">'
+      + (ready && enabled ? '✅ <b>جاهز</b>' : ready ? '⚠️ <b>الإعدادات جاهزة</b> — فعّل الخانة واحفظ' : '⏳ <b>ناقص:</b> أكمل البنود أعلاه')
+      + (server ? '' : '<br><small style="opacity:.65">تحقق السيرفر يحتاج deploy للـ Functions</small>')
+      + '</div>';
+  }
+  function copyTpayWebhook() {
+    const url = document.getElementById('tpayWebhookUrl')?.textContent || '';
+    if (url) navigator.clipboard.writeText(url.trim()).then(() => toast('✓ تم النسخ'));
+  }
+  async function saveTpaySettings() {
+    try {
+      const sdkUrl = (document.getElementById('setTpaySdkUrl')?.value || '').trim();
+      if (sdkUrl && !/^https:\/\//.test(sdkUrl)) { toast('رابط SDK لازم يبدأ بـ https://', true); return; }
+      const s = await TPCodes.getSettings();
+      s.tpayEnabled = !!document.getElementById('setTpayEnabled')?.checked;
+      s.tpaySdkUrl = sdkUrl.slice(0, 300);
+      s.tpayCatalog = (document.getElementById('setTpayCatalog')?.value || '').trim().slice(0, 80);
+      await TPCodes.setSettings(s);
+      toast('✓ تم حفظ إعدادات TPAY');
+      refreshTpayStatus();
+    } catch (e) { toast('فشل الحفظ: ' + (e.message || e), true); }
+  }
+  async function reconcileTpay() {
+    const orderId = (document.getElementById('tpayRecOrder')?.value || '').trim();
+    const transactionId = (document.getElementById('tpayRecTxn')?.value || '').trim();
+    if (!orderId || !transactionId) { toast('اكتب رقم الطلب ورقم العملية', true); return; }
+    try {
+      const fn = firebase.app().functions('us-central1').httpsCallable('reconcileTpayTransaction');
+      const r = (await fn({ orderId, transactionId })).data || {};
+      const map = { fulfilled: '✓ تم التفعيل', waiting: 'لم يصل إشعار TPAY لهذه العملية بعد', pending: 'العملية معلّقة عند TPAY', failed: 'العملية فشلت عند TPAY', review: '⚠️ المبلغ/العملة لا تطابق الطلب — راجع tpayReviews' };
+      toast(map[r.status] || ('الحالة: ' + r.status), r.status !== 'fulfilled');
+    } catch (e) { toast('فشل: ' + (e.message || e), true); }
   }
   async function savePaymentSettings() {
     try {

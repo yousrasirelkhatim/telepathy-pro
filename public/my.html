@@ -145,6 +145,7 @@
         <div class="buy-confirm-title" id="buyConfirmTitle">—</div>
         <p class="sub" style="margin-bottom:12px" id="buyConfirmPrice">—</p>
         <div class="pay-methods" id="myPayMethods">
+          <button type="button" class="btn btn-primary" id="myPayTpayBtn" style="display:none">📱 الدفع بالمحفظة — فودافون كاش · أورانج · اتصالات · WE</button>
           <button type="button" class="btn btn-primary" id="myPayStripeBtn">💳 الدفع بالفيزا — تفعيل فوري</button>
           <div class="pay-divider" id="myPayDivider">أو</div>
           <button type="button" class="btn btn-secondary" id="myPayWhatsAppBtn">📱 الدفع عبر واتساب</button>
@@ -163,10 +164,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
-<script src="/js/codes.js?v=115"></script>
+<script src="/js/codes.js?v=116"></script>
 <script src="/js/phone-auth.js?v=115"></script>
 <script src="/js/account.js?v=115"></script>
-<script src="/js/payments.js?v=115"></script>
+<script src="/js/payments.js?v=116"></script>
 <script>
 (function () {
   'use strict';
@@ -258,6 +259,8 @@
       paymobEnabled: paySettings.paymobEnabled,
       stripeEnabled: paySettings.stripeEnabled,
       codesCount: pkg.codesCount,
+      tpayEnabled: paySettings.tpayEnabled,
+      tpayBtnId: 'myPayTpayBtn',
       stripeBtnId: 'myPayStripeBtn',
       stripeHintId: 'myPayStripeHint',
       dividerId: 'myPayDivider',
@@ -317,6 +320,29 @@
     }
   }
 
+  async function placeMyOrderWallet() {
+    const msg = document.getElementById('buyMsg');
+    const btn = document.getElementById('myPayTpayBtn');
+    const pkg = SELECTED_PKG;
+    if (!pkg) { showMsg(msg, 'اختر باقة أولاً', false); return; }
+    const paySettings = await TPPayments.loadPaymentSettings();
+    if (!paySettings.tpayEnabled) {
+      showMsg(msg, TPPayments.friendlyError({ code: 'wallet_disabled' }), false);
+      return;
+    }
+    if (btn) btn.disabled = true;
+    showMsg(msg, 'جاري فتح صفحة الدفع بالمحفظة...', true);
+    try {
+      const order = await TPAccount.createOrderForAccount(pkg, { source: 'my', paymentMethod: 'tpay' });
+      TPPayments.startWalletCheckout(order.id, {});
+    } catch (e) {
+      showMsg(msg, TPPayments.friendlyError(e), false);
+      if (msg) msg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  document.getElementById('myPayTpayBtn')?.addEventListener('click', placeMyOrderWallet);
   document.getElementById('myPayWhatsAppBtn')?.addEventListener('click', placeMyOrderWhatsApp);
   document.getElementById('myPayStripeBtn')?.addEventListener('click', placeMyOrderStripe);
   document.getElementById('buyConfirmCancel')?.addEventListener('click', cancelBuyConfirm);

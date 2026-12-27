@@ -1114,6 +1114,7 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
 
         <button id="placeOrderBtn" type="button" class="hidden" aria-hidden="true"></button>
         <div class="pay-methods" id="payMethods">
+          <button type="button" class="btn btn-primary" id="payTpayBtn" onclick="placeOrderWallet()" style="display:none">📱 الدفع بالمحفظة — فودافون كاش · أورانج · اتصالات · WE</button>
           <button type="button" class="btn btn-primary" id="payStripeBtn" onclick="placeOrderStripe()">💳 الدفع بالفيزا — تفعيل فوري</button>
           <div class="pay-divider">أو</div>
           <button type="button" class="btn btn-secondary" id="payWhatsAppBtn" onclick="placeOrderWhatsApp()">📱 الدفع عبر واتساب</button>
@@ -1148,10 +1149,10 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
-<script src="/js/codes.js?v=115"></script>
+<script src="/js/codes.js?v=116"></script>
 <script src="/js/phone-auth.js?v=115"></script>
 <script src="/js/account.js?v=115"></script>
-<script src="/js/payments.js?v=115"></script>
+<script src="/js/payments.js?v=116"></script>
 <script>
   TPCodes.init();
 
@@ -1435,6 +1436,7 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
     TPPayments.configurePayMethods({
       paymobEnabled: paySettings.paymobEnabled,
       stripeEnabled: paySettings.stripeEnabled,
+      tpayEnabled: paySettings.tpayEnabled,
       codesCount: CURRENT_PACKAGE && CURRENT_PACKAGE.codesCount,
     });
   }
@@ -1795,6 +1797,32 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
       setBuyMsg(TPPayments.friendlyError(e), false);
       document.getElementById('orderMsg')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } finally { btn.disabled = false; }
+  }
+
+  async function placeOrderWallet() {
+    const btn = document.getElementById('payTpayBtn');
+    if (!CURRENT_PACKAGE) { setBuyMsg(t('m_choose_pkg'), false); return; }
+    const paySettings = await TPPayments.loadPaymentSettings();
+    if (!paySettings.tpayEnabled) {
+      setBuyMsg(TPPayments.friendlyError({ code: 'wallet_disabled' }), false);
+      return;
+    }
+    const customer = await refreshOrderCustomer();
+    if (!customer) { showBuyStep('phone'); setBuyMsg(t('m_login_required'), false); return; }
+    btn.disabled = true;
+    setBuyMsg(lang === 'en' ? 'Opening wallet payment…' : 'جاري فتح صفحة الدفع بالمحفظة...', true);
+    try {
+      const order = await TPAccount.createOrderForAccount(CURRENT_PACKAGE, {
+        source: 'landing',
+        paymentMethod: 'tpay',
+      });
+      const promoCode = (CURRENT_PROMO && CURRENT_PROMO.code) || '';
+      TPPayments.startWalletCheckout(order.id, { promoCode, lang });
+    } catch (e) {
+      setBuyMsg(TPPayments.friendlyError(e), false);
+      document.getElementById('orderMsg')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      btn.disabled = false;
+    }
   }
 
   function handleOrderError(e, msg) {

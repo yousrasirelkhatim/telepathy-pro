@@ -14,6 +14,8 @@
       { "source": "/my",    "destination": "/my.html" },
       { "source": "/payment-success", "destination": "/payment-success.html" },
       { "source": "/payment-cancel", "destination": "/payment-cancel.html" },
+      { "source": "/wallet-pay", "destination": "/wallet-pay.html" },
+      { "source": "/wallet-verify", "destination": "/wallet-verify.html" },
       { "source": "**",     "destination": "/index.html" }
     ],
     "headers": [
