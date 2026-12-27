@@ -1115,8 +1115,8 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
         <button id="placeOrderBtn" type="button" class="hidden" aria-hidden="true"></button>
         <div class="pay-methods" id="payMethods">
           <button type="button" class="btn btn-primary" id="payTpayBtn" onclick="placeOrderWallet()" style="display:none">📱 الدفع بالمحفظة — فودافون كاش · أورانج · اتصالات · WE</button>
-          <button type="button" class="btn btn-primary" id="payStripeBtn" onclick="placeOrderStripe()">💳 الدفع بالفيزا — تفعيل فوري</button>
-          <div class="pay-divider">أو</div>
+          <button type="button" class="btn btn-primary" id="payStripeBtn" onclick="placeOrderStripe()" style="display:none">💳 الدفع بالفيزا — تفعيل فوري</button>
+          <div class="pay-divider" style="display:none">أو</div>
           <button type="button" class="btn btn-secondary" id="payWhatsAppBtn" onclick="placeOrderWhatsApp()">📱 الدفع عبر واتساب</button>
         </div>
         <p id="payStripeHint" style="font-size:.78rem;color:var(--text-dim);margin-top:10px;text-align:center;display:none">✨ بعد الدفع بالبطاقة — البطاقات تُفعَّل تلقائياً في حسابك</p>
@@ -1152,7 +1152,7 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
 <script src="/js/codes.js?v=116"></script>
 <script src="/js/phone-auth.js?v=115"></script>
 <script src="/js/account.js?v=115"></script>
-<script src="/js/payments.js?v=116"></script>
+<script src="/js/payments.js?v=117"></script>
 <script>
   TPCodes.init();
 
