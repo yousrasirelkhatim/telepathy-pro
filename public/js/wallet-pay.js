@@ -47,7 +47,7 @@
       genericErr: 'تعذّر إتمام الدفع — حاول مرة أخرى.',
       disclaimer: (price, brand, phone, email) =>
         'ستدفع <b>' + price + ' جنيه مصري</b> مرة واحدة من رصيد محفظتك مقابل كود ' + brand +
-        ' (5 جلسات). هذه ليست خدمة اشتراك ولا يوجد تجديد تلقائي.' +
+        ' (5 جلسات). هذه ليست خدمة اشتراك ولا يوجد تجديد تلقائي. بالدفع أنت توافق على <a href="/terms" target="_blank">الشروط والأحكام</a> و<a href="/privacy" target="_blank">سياسة الخصوصية</a>.' +
         (phone || email ? ' للاستفسار: ' + [phone, email].filter(Boolean).join(' — ') : ''),
     },
     en: {
@@ -77,7 +77,7 @@
       genericErr: 'Payment could not be completed — please try again.',
       disclaimer: (price, brand, phone, email) =>
         'You will pay <b>' + price + ' Egyptian Pounds</b> once from your wallet balance for a ' + brand +
-        ' code (5 sessions). This is not a subscription and does not auto-renew.' +
+        ' code (5 sessions). This is not a subscription and does not auto-renew. By paying you agree to the <a href="/terms?lang=en" target="_blank">Terms</a> and <a href="/privacy?lang=en" target="_blank">Privacy policy</a>.' +
         (phone || email ? ' Support: ' + [phone, email].filter(Boolean).join(' — ') : ''),
     },
   };

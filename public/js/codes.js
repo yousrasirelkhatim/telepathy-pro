@@ -295,9 +295,22 @@
       features: '5 جلسات تحدي كاملة\nبطاقة نتيجة قابلة للتنزيل\nقوالب تصميم متعددة\nصلاحية الكود سنة كاملة',
       badge: '', featured: true,
       buttonText: 'اشترِ الآن', order: 1, visible: true,
-      whatsappMsg: 'أرغب بشراء كود (5 جلسات - 150 جنيه مصري)'
+      whatsappMsg: 'أرغب بشراء كود (5 جلسات - 150 جنيه مصري)',
+      nameEn: 'Individual',
+      descEn: 'Perfect for a fun evening with your partner or a friend',
+      unitNoteEn: 'One-time payment — no subscription',
+      featuresEn: '5 full challenge sessions\nDownloadable result card\nMultiple design templates\nCode valid for a full year',
+      buttonTextEn: 'Buy now'
     }
   ];
+  // English text for the single package when the admin has not filled it in.
+  const PACKAGE_EN_FALLBACK = {
+    nameEn: DEFAULT_PACKAGES[0].nameEn,
+    descEn: DEFAULT_PACKAGES[0].descEn,
+    unitNoteEn: DEFAULT_PACKAGES[0].unitNoteEn,
+    featuresEn: DEFAULT_PACKAGES[0].featuresEn,
+    buttonTextEn: DEFAULT_PACKAGES[0].buttonTextEn,
+  };
 
   async function listPackages(opts) {
     const fb = ensureFirebase();
@@ -317,7 +330,8 @@
     if (!id) throw new Error('package id required');
     // sanitize
     const clean = {};
-    ['name','desc','icon','currency','features','badge','buttonText','whatsappMsg','unitNote'].forEach(k => {
+    ['name','desc','icon','currency','features','badge','buttonText','whatsappMsg','unitNote',
+     'nameEn','descEn','featuresEn','buttonTextEn','unitNoteEn'].forEach(k => {
       if (data[k] !== undefined) clean[k] = String(data[k]);
     });
     ['price','codesCount','sessionsPerCode','order'].forEach(k => {
@@ -364,6 +378,7 @@
     contactPhone: '+20 127 536 7743',
     contactEmail: 'ineed.ad2020@gmail.com',
     contactAddress: '315 شارع جمال عبد الناصر — العصافرة بحري — الدور الثاني علوي — الإسكندرية، مصر',
+    contactAddressEn: '315 Gamal Abdel Nasser St, El Asafra Bahary, 2nd floor, Alexandria, Egypt',
     companyName: 'ineed4ecommerce',
     companyUrl: 'https://ineed4ecommerce.online/',
     copyrightYear: '2026',
@@ -809,6 +824,7 @@
         currency: clean.currency,
         sessionsCount: (Number(clean.codesCount) || 1) * (Number(clean.sessionsPerCode) || 5),
         createdAt: payload.createdAt,
+        paymentMethod: payload.paymentMethod,
       }).catch(() => {});
     }
     return { id, ...payload };
@@ -989,6 +1005,7 @@
     listResellerOps,
     // packages & settings
     DEFAULT_PACKAGES,
+    PACKAGE_EN_FALLBACK,
     listPackages,
     savePackage,
     deletePackage,
