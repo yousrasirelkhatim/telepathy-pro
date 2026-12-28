@@ -1,7 +1,7 @@
 {
   "name": "telepathy-functions",
   "description": "Payments (Paymob + Stripe + TPAY wallets), promo/affiliate settlement, and order auto-fulfillment for Teleplay",
-  "engines": { "node": "20" },
+  "engines": { "node": "22" },
   "main": "index.js",
   "scripts": {
     "test": "node --test"
