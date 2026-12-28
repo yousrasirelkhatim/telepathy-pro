@@ -50,7 +50,7 @@ public/                          ← Firebase Hosting (no build step)
     payments.js      TPPayments — Paymob/Stripe checkout wrappers
     share-card.js    TPCard — canvas result card renderer
 
-functions/                       ← Cloud Functions v2, Node 20, us-central1
+functions/                       ← Cloud Functions v2, Node 22, us-central1
   index.js        Callables: applyPromoCode, createPaymobCheckout,
                   createStripeCheckout, claimOrderFulfillment,
                   ensureAdminAccess, getPaymobSetupStatus
