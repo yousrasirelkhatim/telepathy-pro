@@ -649,6 +649,10 @@
         </div>
       </div>
 
+      <!-- Card gateways: hidden from customers until a provider is enabled -->
+      <details id="cardGateways" style="margin-bottom:16px">
+        <summary style="cursor:pointer;padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);font-weight:700">💳 الدفع بالفيزا (Stripe · Paymob) — مخفي عن العملاء حتى تفعيل مزوّد</summary>
+        <div style="margin-top:12px">
       <!-- Stripe / Card payments -->
       <div class="panel">
         <div class="panel-h"><h2>💳 الدفع بالفيزا (Stripe)</h2></div>
@@ -670,7 +674,7 @@
           <b style="color:#a855f7">إعداد Firebase (مرة واحدة):</b><br>
           1. أنشئ حساب <a href="https://dashboard.stripe.com" target="_blank" rel="noopener" style="color:#a855f7">Stripe</a><br>
           2. في Terminal:<br>
-          <code style="display:block;margin:8px 0;padding:10px;background:#0d0a25;border-radius:8px;direction:ltr;font-size:.78rem">firebase functions:config:set stripe.secret_key="sk_..." stripe.webhook_secret="whsec_..." app.origin="https://teleplay.online"</code>
+          <code style="display:block;margin:8px 0;padding:10px;background:#0d0a25;border-radius:8px;direction:ltr;font-size:.78rem">STRIPE_SECRET_KEY=sk_...  STRIPE_WEBHOOK_SECRET=whsec_...  (functions env)</code>
           3. في Stripe → Webhooks → أضف:<br>
           <code style="direction:ltr;font-size:.78rem">https://us-central1-four-fruits-fun.cloudfunctions.net/stripeWebhook</code><br>
           4. Events: <b>checkout.session.completed</b><br>
@@ -735,6 +739,9 @@
         </div>
       </div>
 
+        </div>
+      </details>
+
       <!-- TPAY Mobile — wallets (Egypt, one-time) -->
       <div class="panel" id="tpayPanel">
         <div class="panel-h"><h2>📱 TPAY — الدفع بالمحفظة (مصر · مرة واحدة)</h2></div>
@@ -784,25 +791,25 @@
 
       <!-- Add / Edit Package -->
       <div class="panel">
-        <div class="panel-h"><h2 id="pkgFormTitle">➕ إضافة باقة للصفحة الرئيسية</h2></div>
+        <div class="panel-h"><h2 id="pkgFormTitle">✏️ باقة الموقع (باقة واحدة)</h2></div>
         <p style="margin:-4px 0 18px;color:rgba(255,255,255,.55);font-size:.88rem;line-height:1.7">
-          هنا تحدد سعر البيع الذي سيراه العميل في الرئيسية. لو تريد ربطه بتسعير الأكواد، اكتب عدد الأكواد ثم استخدم زر <b>استخدم السعر المحسوب</b>.
+          الموقع يبيع باقة واحدة فقط. السعر وعدد الجلسات هنا هما اللي السيرفر بيحاسب عليهم في كل طرق الدفع (المحفظة والبطاقة) — أي سعر يجي من المتصفح بيتجاهل.
         </p>
         <div class="row">
-          <div><label>المعرف (id) — حروف إنجليزية صغيرة</label><input type="text" id="pkgId" placeholder="individual" /></div>
+          <div style="display:none"><label>المعرف (id)</label><input type="text" id="pkgId" value="individual" readonly /></div>
           <div><label>الاسم</label><input type="text" id="pkgName" placeholder="فردي" /></div>
           <div><label>أيقونة (إيموجي)</label><input type="text" id="pkgIcon" placeholder="💝" maxlength="4" /></div>
-          <div><label>سعر البيع في الرئيسية</label><input type="number" id="pkgPrice" step="0.01" min="0" /></div>
-          <div><label>العملة</label><input type="text" id="pkgCurr" placeholder="USD" maxlength="6" /></div>
-          <div><label>الترتيب</label><input type="number" id="pkgOrder" value="1" /></div>
-          <div><label>عدد الأكواد</label><input type="number" id="pkgCodes" value="1" min="1" /></div>
-          <div><label>جلسات لكل كود</label><input type="number" id="pkgSessions" value="5" min="1" /></div>
+          <div><label>السعر</label><input type="number" id="pkgPrice" step="0.01" min="0" /></div>
+          <div><label>العملة</label><input type="text" id="pkgCurr" placeholder="EGP" maxlength="6" /></div>
+          <div style="display:none"><label>الترتيب</label><input type="number" id="pkgOrder" value="1" /></div>
+          <div style="display:none"><label>عدد الأكواد</label><input type="number" id="pkgCodes" value="1" min="1" /></div>
+          <div><label>عدد الجلسات</label><input type="number" id="pkgSessions" value="5" min="1" /></div>
           <div><label>وسم (badge — اتركه فارغاً للإخفاء)</label><input type="text" id="pkgBadge" placeholder="⭐ الأكثر طلباً" /></div>
           <div><label>نص الزر</label><input type="text" id="pkgBtn" placeholder="اشترِ الآن" /></div>
           <div><label>ملاحظة الوحدة</label><input type="text" id="pkgUnit" placeholder="دفعة واحدة" /></div>
           <div><label>رسالة الواتساب</label><input type="text" id="pkgWa" placeholder="أرغب بشراء..." /></div>
         </div>
-        <div id="pkgPriceHint" style="margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.18);color:rgba(255,255,255,.72);font-size:.86rem;line-height:1.7"></div>
+        <div id="pkgPriceHint" style="display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.18);color:rgba(255,255,255,.72);font-size:.86rem;line-height:1.7"></div>
         <div style="margin-top:12px"><label>الوصف القصير</label>
           <input type="text" id="pkgDesc" placeholder="مثالي لأمسية ممتعة..." />
         </div>
@@ -813,23 +820,16 @@
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
             <input type="checkbox" id="pkgVisible" checked /> <span>ظاهرة في الصفحة الرئيسية</span>
           </label>
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-            <input type="checkbox" id="pkgFeatured" /> <span>مميّزة (الأكثر طلباً) — واحدة فقط</span>
+          <label style="display:none">
+            <input type="checkbox" id="pkgFeatured" checked />
           </label>
         </div>
         <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
           <button class="btn btn-primary" onclick="savePackageForm()">💾 حفظ الباقة</button>
-          <button class="btn btn-ghost" onclick="clearPackageForm()">🗑️ مسح / جديد</button>
-          <button class="btn btn-ghost" onclick="seedDefaultsBtn()">🌱 إضافة الباقات الافتراضية</button>
+          <button class="btn btn-ghost" onclick="loadPackagesList()">↻ تحديث</button>
         </div>
-      </div>
-
-      <!-- Packages list -->
-      <div class="panel">
-        <div class="panel-h"><h2>الباقات الحالية <span id="pkgCount" style="color:rgba(255,255,255,.4);font-size:.85rem;font-weight:400">(0)</span></h2>
-          <button class="btn btn-ghost btn-sm" onclick="loadPackagesList()">🔄 تحديث</button>
-        </div>
-        <div id="pkgListOut"><div class="empty">جاري التحميل...</div></div>
+        <div id="pkgListOut" style="margin-top:14px"></div>
+        <span id="pkgCount" style="display:none"></span>
       </div>
     </div>
 
@@ -957,13 +957,12 @@
 
       <!-- Single-package mode toggle -->
       <div class="panel">
-        <div class="panel-h"><h2>🎁 وضع "باقة واحدة"</h2></div>
+        <div class="panel-h"><h2>🎫 كود الخصم في نافذة الشراء</h2></div>
         <p style="margin:-4px 0 14px;color:rgba(255,255,255,.55);font-size:.88rem;line-height:1.7">
-          لما تفعّل الخيار ده، الصفحة الرئيسية بتعرض باقة واحدة بس (الباقة المميّزة). الباقات التانية بتفضل موجودة في قاعدة البيانات — بس مش هتظهر للزوار.
-          الأكواد التسويقية هي طريقة الترويج والخصومات.
+          الموقع بيعرض باقة واحدة دايماً. الأكواد التسويقية هي طريقة الترويج والخصومات.
         </p>
         <div class="row">
-          <div style="grid-column:1/-1">
+          <div style="display:none">
             <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
               <input type="checkbox" id="setSinglePackageMode" style="width:18px;height:18px" />
               <span>تفعيل عرض باقة واحدة فقط على الصفحة الرئيسية</span>
@@ -975,8 +974,8 @@
               <span>عرض حقل كود الخصم في نافذة الشراء</span>
             </label>
           </div>
-          <div style="grid-column:1/-1">
-            <label>الباقة المعروضة (اختياري — لو فاضي هتُختار "المميّزة" تلقائياً)</label>
+          <div style="display:none">
+            <label>الباقة المعروضة</label>
             <select id="setFeaturedPackageId" style="width:100%">
               <option value="">— تلقائي (المميّزة) —</option>
             </select>
@@ -1126,7 +1125,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
 <script src="/js/codes.js?v=116"></script>
 <script src="/js/phone-auth.js?v=115"></script>
-<script src="/js/account.js?v=115"></script>
+<script src="/js/account.js?v=118"></script>
 <script>
   TPCodes.init();
   const auth = firebase.auth();
@@ -2019,7 +2018,10 @@
           <div class="mini-stat"><span>السعر</span><b>${Number(order.price)||0} ${escapeHtml(order.currency || '')}</b></div>
           <div class="mini-stat"><span>عدد الأكواد</span><b>${Number(order.codesCount)||1}</b></div>
           <div class="mini-stat"><span>جلسات للكود</span><b>${Number(order.sessionsPerCode)||5}</b></div>
+          <div class="mini-stat"><span>طريقة الدفع</span><b>${orderPaymentLabel(order)}</b></div>
         </div>
+        ${pending && order.paymentStatus === 'failed' ? '<div style="margin:8px 0;color:#fca5a5;font-size:.86rem">⚠️ الدفع الإلكتروني فشل أو أُلغي — لا تفعّل الطلب إلا بعد التأكد من استلام المبلغ.</div>' : ''}
+        ${order.tpayReview ? '<div style="margin:8px 0;color:#fbbf24;font-size:.86rem">⚠️ دفعة TPAY تحتاج مراجعة (المبلغ أو البيانات لا تطابق الباقة).</div>' : ''}
         ${order.notes ? `<div style="margin:10px 0;color:rgba(255,255,255,.7);font-size:.9rem">${escapeHtml(order.notes)}</div>` : ''}
         ${codesHtml}
         <div class="code-actions">
@@ -2029,11 +2031,17 @@
           <button class="btn btn-ghost btn-sm" onclick="copyOrderMessage('${order.id}')">📋 رسالة العميل</button>
           <button class="btn btn-ghost btn-sm" onclick="openOrderWhatsApp('${order.id}')">📱 واتساب</button>
           ${pending ? `<button class="btn btn-danger btn-sm" onclick="cancelOrder('${order.id}')">إلغاء</button>` : ''}
+          ${order.status === 'cancelled' ? `<button class="btn btn-danger btn-sm" onclick="deleteOrder('${order.id}')">🗑 حذف</button>` : ''}
         </div>
       </div>`;
     }).join('') + '</div>';
   }
 
+  function orderPaymentLabel(order) {
+    const method = { whatsapp: 'واتساب', tpay: 'محفظة TPAY', paymob: 'Paymob', stripe: 'بطاقة Stripe' }[order.paymentMethod] || 'واتساب';
+    const status = { paid: ' · مدفوع ✓', failed: ' · فشل ✕', pending: '' }[order.paymentStatus] || '';
+    return escapeHtml(method + status);
+  }
   function orderById(id) { return allOrders.find(o => o.id === id); }
   function orderCustomerMessage(order) {
     if (order.phoneKey || (Array.isArray(order.sessionCodes) && order.sessionCodes.length)) {
@@ -2189,6 +2197,21 @@
       toast('✓ تم إلغاء الطلب');
       loadOrders();
     } catch (e) { toast('فشل إلغاء الطلب', true); }
+  }
+  // Only cancelled orders can be deleted: they never activated any cards.
+  async function deleteOrder(id) {
+    const order = orderById(id);
+    if (!order || order.status !== 'cancelled') { toast('يمكن حذف الطلبات الملغاة فقط', true); return; }
+    if (!confirm('حذف الطلب ' + id + ' نهائياً؟\n\nسيُحذف من قائمة الطلبات ومن حساب العميل.')) return;
+    try {
+      const updates = {};
+      updates['orders/' + id] = null;
+      const pk = order.phoneKey || (TPAccount && TPAccount.phoneKey ? TPAccount.phoneKey(order.buyerPhone) : '');
+      if (pk) updates['customerOrders/' + pk + '/' + id] = null;
+      await firebase.database().ref().update(updates);
+      toast('✓ تم حذف الطلب');
+      loadOrders();
+    } catch (e) { toast('فشل حذف الطلب: ' + (e.message || e.code || e), true); }
   }
 
   // ============== Bulk selection ==============
@@ -3329,7 +3352,7 @@
 
   async function saveMarketingSettings() {
     const s = {
-      singlePackageMode: !!document.getElementById('setSinglePackageMode').checked,
+      singlePackageMode: true,
       promoEnabled:      !!document.getElementById('setPromoEnabled').checked,
       featuredPackageId: (document.getElementById('setFeaturedPackageId').value || '').trim(),
     };
@@ -3727,9 +3750,9 @@
     document.getElementById('pkgId').disabled = false;
     updatePackagePriceHint();
   }
-  function fillPackageForm(p) {
+  function fillPackageForm(p, opts) {
     editingPkgId = p.id;
-    document.getElementById('pkgFormTitle').textContent = '✏️ تعديل: ' + (p.name||p.id);
+    document.getElementById('pkgFormTitle').textContent = '✏️ باقة الموقع (باقة واحدة)';
     document.getElementById('pkgId').value = p.id; document.getElementById('pkgId').disabled = true;
     document.getElementById('pkgName').value = p.name || '';
     document.getElementById('pkgIcon').value = p.icon || '';
@@ -3745,21 +3768,20 @@
     document.getElementById('pkgDesc').value = p.desc || '';
     document.getElementById('pkgFeatures').value = p.features || '';
     document.getElementById('pkgVisible').checked = p.visible !== false;
-    document.getElementById('pkgFeatured').checked = !!p.featured;
-    updatePackagePriceHint();
-    window.scrollTo({top:0, behavior:'smooth'});
+    document.getElementById('pkgFeatured').checked = true;
+    if (!(opts && opts.noScroll)) window.scrollTo({top:0, behavior:'smooth'});
   }
+  // Single-package site: the form always edits the one package the server sells.
+
   async function savePackageForm() {
-    const id = document.getElementById('pkgId').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,'-');
-    if (!id) return toast('المعرف مطلوب', true);
-    if (!/^[a-z][a-z0-9_-]*$/.test(id)) return toast('المعرف: ابدأ بحرف إنجليزي صغير', true);
+    const id = 'individual';
     const data = {
       name: document.getElementById('pkgName').value.trim(),
       icon: document.getElementById('pkgIcon').value.trim(),
       price: Number(document.getElementById('pkgPrice').value)||0,
-      currency: document.getElementById('pkgCurr').value.trim() || 'USD',
-      order: Number(document.getElementById('pkgOrder').value)||1,
-      codesCount: Number(document.getElementById('pkgCodes').value)||1,
+      currency: (document.getElementById('pkgCurr').value.trim() || 'EGP').toUpperCase(),
+      order: 1,
+      codesCount: 1,
       sessionsPerCode: Number(document.getElementById('pkgSessions').value)||5,
       badge: document.getElementById('pkgBadge').value.trim(),
       buttonText: document.getElementById('pkgBtn').value.trim() || 'اطلب الآن',
@@ -3768,22 +3790,13 @@
       desc: document.getElementById('pkgDesc').value.trim(),
       features: document.getElementById('pkgFeatures').value,
       visible: document.getElementById('pkgVisible').checked,
-      featured: document.getElementById('pkgFeatured').checked
+      featured: true
     };
     if (!data.name) return toast('الاسم مطلوب', true);
+    if (!(data.price > 0)) return toast('السعر لازم يكون أكبر من صفر', true);
     try {
-      // mutex: if featured, un-feature others
-      if (data.featured) {
-        const all = await TPCodes.listPackages();
-        for (const p of all) {
-          if (p.id !== id && p.featured) {
-            await TPCodes.savePackage(p.id, { featured: false });
-          }
-        }
-      }
       await TPCodes.savePackage(id, data);
       toast('✓ تم حفظ الباقة');
-      clearPackageForm();
       loadPackagesList();
     } catch(e) { toast('فشل الحفظ: '+(e.message||e), true); }
   }
@@ -3820,13 +3833,25 @@
     const cnt = document.getElementById('pkgCount');
     out.innerHTML = '<div class="empty">⏳ جاري التحميل...</div>';
     try {
-      const list = await TPCodes.listPackages();
-      cnt.textContent = '(' + list.length + ')';
-      if (!list.length) {
-        out.innerHTML = '<div class="empty">لا توجد باقات. استخدم زر "إضافة الباقات الافتراضية" أعلاه.</div>';
+      let list = await TPCodes.listPackages();
+      if (!list.some(p => p.id === 'individual')) {
+        await TPCodes.seedPackagesIfEmpty().catch(() => false);
+        list = await TPCodes.listPackages();
+      }
+      const main = list.find(p => p.id === 'individual');
+      if (main) fillPackageForm(main, { noScroll: true });
+      const extra = list.filter(p => p.id !== 'individual');
+      if (cnt) cnt.textContent = '(' + list.length + ')';
+      if (!extra.length) {
+        out.innerHTML = main
+          ? '<div style="font-size:.85rem;color:rgba(255,255,255,.55)">' + (main.visible !== false ? '✅ الباقة ظاهرة للعملاء' : '🙈 الباقة مخفية — العملاء لن يقدروا يشتروا') + '</div>'
+          : '<div class="empty">الباقة غير موجودة — املأ النموذج واحفظ لإنشائها.</div>';
         return;
       }
-      out.innerHTML = '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.9rem">'
+      // Leftovers from the multi-package era: the server refuses to sell them.
+      list = extra;
+      out.innerHTML = '<p style="margin:0 0 8px;color:#fbbf24;font-size:.85rem">باقات قديمة لا يبيعها السيرفر — يمكن حذفها:</p>'
+        + '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.9rem">'
         + '<thead><tr style="background:rgba(255,255,255,.05);text-align:right">'
         + '<th style="padding:10px">#</th><th style="padding:10px">الاسم</th><th style="padding:10px">السعر</th>'
         + '<th style="padding:10px">ظاهرة</th><th style="padding:10px">مميّزة</th><th style="padding:10px">إجراءات</th>'
@@ -3841,10 +3866,7 @@
             <td style="padding:10px;text-align:center">${visTxt}</td>
             <td style="padding:10px;text-align:center">${featTxt}</td>
             <td style="padding:10px">
-              <button class="btn btn-ghost btn-sm" onclick='fillPackageForm(${JSON.stringify(p).replace(/'/g,"&#39;")})'>✏️</button>
-              <button class="btn btn-ghost btn-sm" onclick="toggleVisibleBtn('${_esc(p.id)}', ${p.visible !== false})">${p.visible !== false ? '🙈 إخفاء' : '👁️ إظهار'}</button>
-              <button class="btn btn-ghost btn-sm" onclick="setFeaturedBtn('${_esc(p.id)}')" ${p.featured ? 'disabled' : ''}>⭐ مميّزة</button>
-              <button class="btn btn-danger btn-sm" onclick="deletePackageBtn('${_esc(p.id)}')">🗑️</button>
+              <button class="btn btn-danger btn-sm" onclick="deletePackageBtn('${_esc(p.id)}')">🗑️ حذف</button>
             </td>
           </tr>`;
         }).join('') + '</tbody></table></div>';

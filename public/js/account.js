@@ -224,7 +224,7 @@
     const fb = ensureFirebase();
     if (!fb) return [];
     const snap = await fb.database().ref('phoneIndex').once('value');
-    const out = [];
+    let out = [];
     snap.forEach((s) => {
       out.push({ phoneKey: s.key, ...s.val() });
     });
@@ -441,18 +441,25 @@
       throw err;
     }
     const now = Date.now();
-    const updates = {};
-    updates['customerOrders/' + pk + '/' + orderId + '/status'] = 'cancelled';
-    updates['customerOrders/' + pk + '/' + orderId + '/cancelledAt'] = now;
-    const orderSnap = await fb.database().ref('orders/' + orderId).once('value');
-    const order = orderSnap.val() || {};
-    if (order.phoneKey === pk && (order.status || 'pending') === 'pending') {
-      updates['orders/' + orderId + '/status'] = 'cancelled';
-      updates['orders/' + orderId + '/cancelledAt'] = now;
-      updates['orders/' + orderId + '/cancelledBy'] = customer.uid;
+    const mirror = {};
+    mirror['customerOrders/' + pk + '/' + orderId + '/status'] = 'cancelled';
+    mirror['customerOrders/' + pk + '/' + orderId + '/cancelledAt'] = now;
+    // Customers cannot READ orders/{id} (admin-only), so never read it here.
+    // Try to cancel the master order together with the mirror; the rules allow
+    // that only while the order is still pending and linked to this account.
+    // If they refuse (old order without phoneKey, or already handled by the
+    // admin), cancel the customer's own copy so it can still be removed.
+    const both = Object.assign({}, mirror);
+    both['orders/' + orderId + '/status'] = 'cancelled';
+    both['orders/' + orderId + '/cancelledAt'] = now;
+    both['orders/' + orderId + '/cancelledBy'] = customer.uid;
+    try {
+      await fb.database().ref().update(both);
+      return { orderId, phoneKey: pk, master: true };
+    } catch (_) {
+      await fb.database().ref().update(mirror);
+      return { orderId, phoneKey: pk, master: false };
     }
-    await fb.database().ref().update(updates);
-    return { orderId, phoneKey: pk };
   }
 
   /** Customer removes a cancelled order from their list. */

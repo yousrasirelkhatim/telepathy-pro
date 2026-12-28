@@ -970,9 +970,9 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
   <!-- PRICING -->
   <section class="section game-panel" id="pricing">
     <div class="section-head">
-      <span class="section-label" data-i18n="pricing_label">الباقات</span>
-      <h2 class="section-title" data-i18n="pricing_title">اختر الباقة المناسبة</h2>
-      <p class="section-sub" data-i18n="pricing_sub">دفعة واحدة · بدون اشتراك · الكود يصلك على واتساب</p>
+      <span class="section-label" data-i18n="pricing_label">الباقة</span>
+      <h2 class="section-title" data-i18n="pricing_title">باقة واحدة تكفيك</h2>
+      <p class="section-sub" data-i18n="pricing_sub">دفعة واحدة · بدون اشتراك · بطاقاتك تظهر في «حسابي»</p>
     </div>
     <div class="pricing" id="pricingGrid">
       <div class="empty-pricing" style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-dim)" data-i18n="pkg_loading">⏳ جاري تحميل الباقات...</div>
@@ -986,7 +986,7 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
       <h2 class="section-title" data-i18n="how_title">كيف يعمل؟</h2>
     </div>
     <div class="steps">
-      <div class="step"><div class="step-num">1</div><h3 data-i18n="step1_h">اطلب كودك</h3><p data-i18n="step1_p">اختر الباقة، سجّل طلبك، وادفع عبر واتساب. نرسل لك رابطاً واحداً للعب.</p></div>
+      <div class="step"><div class="step-num">1</div><h3 data-i18n="step1_h">اطلب باقتك</h3><p data-i18n="step1_p">اختر الباقة وسجّل طلبك. بعد الدفع تُفعّل بطاقاتك في حسابك.</p></div>
       <div class="step"><div class="step-num">2</div><h3 data-i18n="step2_h">اضغط وابدأ</h3><p data-i18n="step2_p">افتح الرابط، اكتب اسمك وأضف صورتك، وادعُ صديقك من داخل اللعبة.</p></div>
       <div class="step"><div class="step-num">3</div><h3 data-i18n="step3_h">العب وشارك</h3><p data-i18n="step3_p">٢٠ جولة، نتيجة فورية، وبطاقة جميلة — ونفس الكود يعمل ٥ مرات.</p></div>
     </div>
@@ -1151,7 +1151,7 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
 <script src="/js/codes.js?v=116"></script>
 <script src="/js/phone-auth.js?v=115"></script>
-<script src="/js/account.js?v=115"></script>
+<script src="/js/account.js?v=118"></script>
 <script src="/js/payments.js?v=117"></script>
 <script>
   TPCodes.init();
@@ -1177,8 +1177,8 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
       preview_badge: 'مثال توضيحي', preview_rating: 'تخاطر استثنائي 🧠⚡',
       preview_p1: 'الصور', preview_p2: 'الأفكار', preview_p3: 'الذهني', preview_p4: 'الروحي',
       trust1: 'حساب خاص بك', trust2: 'تفعيل فوري', trust3: 'دفعة واحدة', trust4: 'لاعبان', trust5: '٥ جلسات',
-      pricing_label: 'الباقات', pricing_title: 'اختر الباقة المناسبة',
-      pricing_sub: 'دفعة واحدة · بدون اشتراك · الكود يصلك على واتساب',
+      pricing_label: 'الباقة', pricing_title: 'باقة واحدة تكفيك',
+      pricing_sub: 'دفعة واحدة · بدون اشتراك · بطاقاتك تظهر في «حسابي»',
       pkg_loading: '⏳ جاري تحميل الباقات...', pkg_empty: 'لا توجد باقات حالياً.', order_default: 'اطلب الآن',
       how_label: 'خطوات بسيطة', how_title: 'كيف يعمل؟',
       step1_h: 'اطلب باقتك', step1_p: 'اختر الباقة وسجّل طلبك. بعد الدفع تُفعّل بطاقاتك في حسابك.',
@@ -1261,11 +1261,11 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
       preview_badge: 'Sample', preview_rating: 'Exceptional telepathy 🧠⚡',
       preview_p1: 'Images', preview_p2: 'Thoughts', preview_p3: 'Mind', preview_p4: 'Spiritual',
       trust1: 'Your own account', trust2: 'Instant activation', trust3: 'One payment', trust4: '2 players', trust5: '5 sessions',
-      pricing_label: 'Packages', pricing_title: 'Choose your package',
-      pricing_sub: 'One payment · No subscription · Code via WhatsApp',
+      pricing_label: 'Package', pricing_title: 'One package, all you need',
+      pricing_sub: 'One payment · No subscription · Your cards appear in My Account',
       pkg_loading: '⏳ Loading packages...', pkg_empty: 'No packages available.', order_default: 'Order now',
       how_label: 'Simple steps', how_title: 'How it works?',
-      step1_h: 'Order your code', step1_p: 'Pick a package, place your order, pay via WhatsApp. We send one play link.',
+      step1_h: 'Order your package', step1_p: 'Pick the package and place your order. After payment your cards appear in your account.',
       step2_h: 'Tap & start', step2_p: 'Open the link, enter your name and photo, invite your friend from inside the game.',
       step3_h: 'Play & share', step3_p: '20 rounds, instant result, beautiful card — same code works 5 times.',
       biz_h: '🏢 For business — turn customers into memories',
@@ -1685,12 +1685,12 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
     const grid = document.getElementById('pricingGrid');
     if (!grid) return;
     let visible = PACKAGES.filter(p => p.visible !== false);
-    // singlePackageMode: show only ONE package on landing (featured, or first)
-    if (SETTINGS && SETTINGS.singlePackageMode && visible.length > 1) {
+    // Single-package site: always show ONE package (the one the server sells).
+    if (visible.length > 1) {
       const featuredId = String(SETTINGS.featuredPackageId || '').trim();
       let chosen = null;
       if (featuredId) chosen = visible.find(p => p.id === featuredId);
-      if (!chosen) chosen = visible.find(p => p.featured) || visible[0];
+      if (!chosen) chosen = visible.find(p => p.id === 'individual') || visible.find(p => p.featured) || visible[0];
       visible = [chosen];
     }
     if (!visible.length) {
