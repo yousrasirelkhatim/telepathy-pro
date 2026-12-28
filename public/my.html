@@ -106,7 +106,7 @@
     </div>
 
     <p class="msg" id="authMsg"></p>
-    <p class="foot"><a href="/">← الرئيسية</a></p>
+    <p class="foot"><a href="/">← الرئيسية</a> · <a href="/terms">الشروط</a> · <a href="/privacy">الخصوصية</a></p>
   </div>
 
   <div id="dashBlock" class="hidden">
@@ -156,7 +156,7 @@
       <p class="msg" id="buyMsg"></p>
     </div>
 
-    <p class="foot"><a href="/play">🎮 اللعب</a> · <a href="/">الرئيسية</a></p>
+    <p class="foot"><a href="/play">🎮 اللعب</a> · <a href="/">الرئيسية</a> · <a href="/terms">الشروط والأحكام</a> · <a href="/privacy">الخصوصية</a></p>
   </div>
 </div>
 
@@ -164,10 +164,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
-<script src="/js/codes.js?v=116"></script>
+<script src="/js/codes.js?v=117"></script>
 <script src="/js/phone-auth.js?v=115"></script>
-<script src="/js/account.js?v=118"></script>
-<script src="/js/payments.js?v=117"></script>
+<script src="/js/account.js?v=119"></script>
+<script src="/js/payments.js?v=118"></script>
 <script>
 (function () {
   'use strict';
@@ -348,7 +348,7 @@
   document.getElementById('buyConfirmCancel')?.addEventListener('click', cancelBuyConfirm);
 
   TPCodes.getSettings().then((s) => { SETTINGS = s || SETTINGS; }).catch(() => {});
-  TPPayments.loadPaymentSettings().catch(() => {});
+  TPPayments.loadPaymentSettings().then((s) => { PAY_SETTINGS = s || PAY_SETTINGS; if (currentOrders.length) renderOrders(currentOrders); }).catch(() => {});
 
   const SESSION_LABEL = { available:'جاهزة', active:'نشطة', used:'منتهية', expired:'منتهية' };
   const ORDER_LABEL = { pending:'في الانتظار', fulfilled:'تم التفعيل', cancelled:'ملغي' };
@@ -430,9 +430,15 @@
         const waText = encodeURIComponent('متابعة طلب ' + o.id + ' — ' + (o.packageName || ''));
         const waNum = String(SETTINGS.whatsappNumber || '').replace(/[^\d+]/g, '').replace(/^\+/, '');
         const waHref = waNum ? ('https://wa.me/' + waNum + '?text=' + waText) : ('https://wa.me/?text=' + waText);
-        statusLine = 'طلبك وصل — بانتظار تأكيد الدفع والتفعيل من الإدارة';
-        actions = '<a href="' + waHref + '" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="text-decoration:none;display:inline-flex">متابعة الدفع على واتساب</a>'
-          + '<button type="button" class="btn btn-danger-sm btn-sm" data-cancel-order="' + o.id + '">✕ إلغاء الطلب</button>';
+        const walletOrder = o.paymentMethod === 'tpay' && PAY_SETTINGS && PAY_SETTINGS.tpayEnabled;
+        if (walletOrder) {
+          statusLine = 'بانتظار إتمام الدفع بالمحفظة — بطاقاتك تتفعّل تلقائياً بعد الدفع';
+          actions = '<a href="/wallet-pay?order=' + encodeURIComponent(o.id) + '" class="btn btn-primary btn-sm" style="text-decoration:none;display:inline-flex">📱 أكمل الدفع بالمحفظة</a>';
+        } else {
+          statusLine = 'طلبك وصل — بانتظار تأكيد الدفع والتفعيل من الإدارة';
+          actions = '<a href="' + waHref + '" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="text-decoration:none;display:inline-flex">متابعة الدفع على واتساب</a>';
+        }
+        actions += '<button type="button" class="btn btn-danger-sm btn-sm" data-cancel-order="' + o.id + '">✕ إلغاء الطلب</button>';
       } else if (st === 'fulfilled') {
         statusLine = 'تم التفعيل — ' + (o.sessionsCount || 5) + ' بطاقات جاهزة داخل حسابك';
         actions = '<button type="button" class="btn btn-primary btn-sm" data-goto-sessions>عرض بطاقات الجلسات</button>';

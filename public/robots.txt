@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /my
+Disallow: /payment-success
+Disallow: /payment-cancel
+Disallow: /wallet-pay
+Disallow: /wallet-verify
+
+Sitemap: https://www.teleplay.online/sitemap.xml

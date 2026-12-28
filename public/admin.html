@@ -584,6 +584,7 @@
           <div><label>هاتف / واتساب</label><input type="tel" id="setContactPhone" placeholder="+20 127 536 7743" dir="ltr" /></div>
           <div><label>البريد الإلكتروني</label><input type="email" id="setContactEmail" placeholder="ineed.ad2020@gmail.com" dir="ltr" /></div>
           <div style="grid-column:1/-1"><label>العنوان (سطر واحد)</label><input type="text" id="setContactAddress" placeholder="315 شارع جمال عبد الناصر — العصافرة بحري — الإسكندرية" /></div>
+          <div style="grid-column:1/-1"><label>العنوان بالإنجليزي (للصفحة الإنجليزية)</label><input type="text" id="setContactAddressEn" placeholder="315 Gamal Abdel Nasser St, Alexandria, Egypt" dir="ltr" /></div>
           <div><label>اسم الشركة المشغّلة</label><input type="text" id="setCompanyName" placeholder="ineed4ecommerce" /></div>
           <div><label>موقع الشركة (URL)</label><input type="url" id="setCompanyUrl" placeholder="https://ineed4ecommerce.online/" dir="ltr" /></div>
           <div><label>سنة حقوق النشر</label><input type="text" id="setCopyrightYear" placeholder="2026" dir="ltr" inputmode="numeric" /></div>
@@ -813,6 +814,19 @@
         <div style="margin-top:12px"><label>الميزات (سطر لكل ميزة)</label>
           <textarea id="pkgFeatures" rows="5" style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#fff;font-family:inherit;resize:vertical" placeholder="5 جلسات تحدي&#10;بطاقة نتيجة&#10;صلاحية سنة"></textarea>
         </div>
+        <details style="margin-top:14px" open>
+          <summary style="cursor:pointer;font-weight:700">🇬🇧 نص الباقة في الصفحة الإنجليزية</summary>
+          <div class="row" style="margin-top:10px">
+            <div><label>Name</label><input type="text" id="pkgNameEn" placeholder="Individual" dir="ltr" maxlength="60" /></div>
+            <div><label>Button text</label><input type="text" id="pkgBtnEn" placeholder="Buy now" dir="ltr" maxlength="30" /></div>
+            <div><label>Unit note</label><input type="text" id="pkgUnitEn" placeholder="One-time payment — no subscription" dir="ltr" maxlength="60" /></div>
+            <div style="grid-column:1/-1"><label>Short description</label><input type="text" id="pkgDescEn" placeholder="Perfect for a fun evening with your partner or a friend" dir="ltr" maxlength="200" /></div>
+          </div>
+          <div style="margin-top:10px"><label>Features (one per line)</label>
+            <textarea id="pkgFeaturesEn" rows="4" dir="ltr" style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#fff;font-family:inherit;resize:vertical" placeholder="5 full challenge sessions&#10;Downloadable result card"></textarea>
+          </div>
+          <p style="margin:8px 0 0;font-size:.8rem;color:rgba(255,255,255,.5)">لو سبتها فاضية، الصفحة الإنجليزية بتعرض نص إنجليزي جاهز.</p>
+        </details>
         <div style="margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
             <input type="checkbox" id="pkgVisible" checked /> <span>ظاهرة في الصفحة الرئيسية</span>
@@ -1120,9 +1134,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
-<script src="/js/codes.js?v=116"></script>
+<script src="/js/codes.js?v=117"></script>
 <script src="/js/phone-auth.js?v=115"></script>
-<script src="/js/account.js?v=118"></script>
+<script src="/js/account.js?v=119"></script>
 <script>
   TPCodes.init();
   const auth = firebase.auth();
@@ -1319,7 +1333,7 @@
       document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
       t.classList.add('active');
       closeAccountModal();
-      ['overview','orders','accounts','generate','list','resellers','pricing','packages','wallet'].forEach(k => {
+      ['overview','orders','accounts','generate','list','resellers','pricing','packages','marketing','wallet'].forEach(k => {
         const el = document.getElementById('tab-'+k);
         if (el) el.classList.toggle('hidden', k !== t.dataset.tab);
       });
@@ -1398,41 +1412,41 @@
         return;
       }
 
-      const [codes, packagesList, resellers, settings, statSnap, orders] = await Promise.all([
+      const [codes, packagesList, settings, statSnap, orders] = await Promise.all([
         TPCodes.listCodes(),
         TPCodes.listPackages(),
-        TPCodes.listResellers(),
         TPCodes.getSettings(),
         db.ref('stats/totals').once('value'),
-        TPCodes.listOrders({ limit: 200 })
+        TPCodes.listOrders({ limit: 300 })
       ]);
       const totals = statSnap.val() || {};
-      const active = codes.filter(c => c.status === 'active').length;
-      const used = codes.filter(c => c.status === 'used').length;
-      const disabled = codes.filter(c => c.status === 'disabled').length;
-      const expired = codes.filter(c => c.status === 'expired').length;
       const inv = inventoryCounts(codes);
       const sessions = totals.sessionsPlayed || codes.reduce((n,c) => n + Number(c.usedSessions || 0), 0);
-      const visiblePackages = packagesList.filter(p => p.visible !== false).length;
-      const activeResellers = resellers.filter(r => r.active).length;
-      const pendingOrders = orders.filter(o => o.status === 'pending');
+      const mainPkg = packagesList.find(p => p.id === 'individual');
+      const pkgOk = !!mainPkg && mainPkg.visible !== false && Number(mainPkg.price) > 0;
+      const pendingOrders = orders.filter(o => (o.status || 'pending') === 'pending');
       const pendingCount = pendingOrders.length;
+      const failedCount = pendingOrders.filter(o => o.paymentStatus === 'failed').length;
       const oldestPending = pendingOrders.slice().sort((a,b) => (a.createdAt||0) - (b.createdAt||0))[0];
       const noWhatsApp = !String(settings.whatsappNumber || '').trim();
-      const LOW_STOCK = 10;
+      const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0,0,0,0);
+      const monthSales = orders.filter(o => o.status === 'fulfilled' && Number(o.fulfilledAt || o.createdAt || 0) >= monthStart.getTime());
+      const monthRevenue = monthSales.reduce((n,o) => n + (Number(o.price) || 0), 0);
+      const revCurrency = (mainPkg && mainPkg.currency) || 'EGP';
+      const tpayOn = !!settings.tpayEnabled && !!String(settings.tpaySdkUrl || '').trim();
 
-      cards.innerHTML = metricCard('🟢 للبيع', inv.forsale, 'جاهزة للتسليم', inv.forsale ? 'good' : 'warn')
-        + metricCard('🟡 مباع', inv.sold, 'لم يُلعب بعد', '')
-        + metricCard('🔵 قيد الاستخدام', inv.inuse, 'العميل يلعب', '')
-        + metricCard('⚫ منتهي/مستهلك', inv.expired + inv.depleted, 'لا تُباع', inv.expired + inv.depleted ? '' : 'good')
-        + metricCard('🛒 طلبات تنتظر', pendingCount, 'تحتاج تسليم', pendingCount ? 'warn' : 'good')
-        + metricCard('🎮 جلسات لعب', sessions, 'إجمالي مسجّل', '');
+      cards.innerHTML = metricCard('🛒 طلبات تنتظر', pendingCount, pendingCount ? 'تحتاج تفعيل' : 'لا شيء معلّق', pendingCount ? 'warn' : 'good')
+        + metricCard('✅ مبيعات الشهر', monthSales.length, 'طلب تم تفعيله', monthSales.length ? 'good' : '')
+        + metricCard('💰 إيراد الشهر', monthRevenue + ' ' + revCurrency, 'إجمالي قبل العمولات', '')
+        + metricCard('🔵 بطاقات مع العملاء', inv.sold + inv.inuse, 'لم تُستهلك بعد', '')
+        + metricCard('🎮 جلسات لعب', sessions, 'إجمالي مسجّل', '')
+        + metricCard('⚠️ دفعات فشلت', failedCount, 'طلبات دفعها الإلكتروني فشل', failedCount ? 'warn' : 'good');
 
       // Alerts + quick fulfill
       const alertBar = document.getElementById('salesAlertBar');
       const quickAct = document.getElementById('ordersQuickAction');
       const alerts = [];
-      if (inv.forsale < LOW_STOCK) alerts.push('⚠️ مخزون منخفض: متبقي <b>' + inv.forsale + '</b> كود للبيع — ولّد أكواد جديدة قبل التسويق.');
+      if (!pkgOk) alerts.push('⚠️ الباقة مخفية أو بدون سعر — العملاء لن يقدروا يشتروا. راجعها من «الإعدادات والباقات».');
       if (pendingCount > 0) {
         const oldH = oldestPending && oldestPending.createdAt ? Math.floor((Date.now() - oldestPending.createdAt) / 3600000) : 0;
         if (oldH >= 24) alerts.push('⏰ <b>' + pendingCount + '</b> طلب ينتظر — أقدمها منذ ' + oldH + ' ساعة.');
@@ -1444,18 +1458,17 @@
       if (quickAct && oldestPending) {
         quickAct.style.display = 'block';
         quickAct.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:14px;background:rgba(124,58,237,0.15);border:1px solid rgba(168,85,247,0.35)">'
-          + '<div><b>📦 طلب جاهز للتسليم</b><br><span style="font-size:.85rem;color:rgba(255,255,255,.65)">' + escapeHtml(oldestPending.buyerName || '') + ' — ' + escapeHtml(oldestPending.packageName || '') + '</span></div>'
-          + '<button class="btn btn-primary btn-sm" onclick="fulfillOrder(\'' + oldestPending.id + '\')">✅ تفعيل / تسليم</button></div>';
+          + '<div><b>📦 أقدم طلب ينتظر</b><br><span style="font-size:.85rem;color:rgba(255,255,255,.65)">' + escapeHtml(oldestPending.buyerName || '') + ' — ' + orderPaymentLabel(oldestPending) + '</span></div>'
+          + '<button class="btn btn-primary btn-sm" onclick="activateTab(\'orders\')">🛒 افتح الطلبات</button></div>';
       } else if (quickAct) quickAct.style.display = 'none';
 
       const btnQf = document.getElementById('btnQuickFulfill');
       if (btnQf) btnQf.style.display = pendingCount ? '' : 'none';
 
-      ops.innerHTML = opsItem(inv.forsale >= LOW_STOCK, 'مخزون للبيع', inv.forsale + ' كود جاهز' + (inv.forsale < LOW_STOCK ? ' — منخفض!' : ''))
-        + opsItem(pendingCount === 0, 'طلبات واتساب', pendingCount ? pendingCount + ' طلب ينتظر التسليم' : 'لا طلبات معلقة ✓')
+      ops.innerHTML = opsItem(pkgOk, 'الباقة', mainPkg ? ((Number(mainPkg.price) || 0) + ' ' + revCurrency + ' · ' + (mainPkg.visible !== false ? 'ظاهرة' : 'مخفية')) : 'غير موجودة')
+        + opsItem(pendingCount === 0, 'الطلبات', pendingCount ? pendingCount + ' طلب ينتظر التفعيل' : 'لا طلبات معلقة ✓')
         + opsItem(!noWhatsApp, 'رقم واتساب', noWhatsApp ? 'أضف الرقم من الإعدادات' : 'جاهز لاستقبال الطلبات')
-        + opsItem(visiblePackages > 0, 'باقات الموقع', visiblePackages + ' باقة ظاهرة')
-        + opsItem(activeResellers >= 0, 'الوكلاء', activeResellers + ' نشط');
+        + opsItem(tpayOn, 'الدفع بالمحفظة (TPAY)', tpayOn ? 'مفعّل — البطاقات تتفعّل تلقائياً' : 'مقفول — في انتظار مفاتيح TPAY');
     } catch(e) {
       cards.innerHTML = '<div class="empty" style="grid-column:1/-1">تعذّر تحميل المؤشرات: ' + escapeHtml(e.message || e.code || e) + '</div>';
       ops.innerHTML = '<div class="empty">تعذّر الفحص</div>';
@@ -2969,6 +2982,7 @@
       const cph = document.getElementById('setContactPhone'); if (cph) cph.value = s.contactPhone || '';
       const cem = document.getElementById('setContactEmail'); if (cem) cem.value = s.contactEmail || '';
       const cad = document.getElementById('setContactAddress'); if (cad) cad.value = s.contactAddress || '';
+      const cadEn = document.getElementById('setContactAddressEn'); if (cadEn) cadEn.value = s.contactAddressEn || '';
       const con = document.getElementById('setCompanyName'); if (con) con.value = s.companyName || '';
       const cou = document.getElementById('setCompanyUrl'); if (cou) cou.value = s.companyUrl || '';
       const cyr = document.getElementById('setCopyrightYear'); if (cyr) cyr.value = s.copyrightYear || '';
@@ -3139,6 +3153,7 @@
       contactPhone: (document.getElementById('setContactPhone')?.value || '').trim(),
       contactEmail: (document.getElementById('setContactEmail')?.value || '').trim(),
       contactAddress: (document.getElementById('setContactAddress')?.value || '').trim(),
+      contactAddressEn: (document.getElementById('setContactAddressEn')?.value || '').trim(),
       companyName: (document.getElementById('setCompanyName')?.value || '').trim(),
       companyUrl: (document.getElementById('setCompanyUrl')?.value || '').trim(),
       copyrightYear: (document.getElementById('setCopyrightYear')?.value || '').trim().replace(/[^\d]/g,''),
@@ -3764,6 +3779,9 @@
     document.getElementById('pkgWa').value = p.whatsappMsg || '';
     document.getElementById('pkgDesc').value = p.desc || '';
     document.getElementById('pkgFeatures').value = p.features || '';
+    ['nameEn:pkgNameEn','descEn:pkgDescEn','unitNoteEn:pkgUnitEn','buttonTextEn:pkgBtnEn','featuresEn:pkgFeaturesEn'].forEach(pair => {
+      const [k, id] = pair.split(':'); const el = document.getElementById(id); if (el) el.value = p[k] || '';
+    });
     document.getElementById('pkgVisible').checked = p.visible !== false;
     document.getElementById('pkgFeatured').checked = true;
     if (!(opts && opts.noScroll)) window.scrollTo({top:0, behavior:'smooth'});
@@ -3786,6 +3804,11 @@
       whatsappMsg: document.getElementById('pkgWa').value.trim(),
       desc: document.getElementById('pkgDesc').value.trim(),
       features: document.getElementById('pkgFeatures').value,
+      nameEn: (document.getElementById('pkgNameEn')?.value || '').trim(),
+      descEn: (document.getElementById('pkgDescEn')?.value || '').trim(),
+      unitNoteEn: (document.getElementById('pkgUnitEn')?.value || '').trim(),
+      buttonTextEn: (document.getElementById('pkgBtnEn')?.value || '').trim(),
+      featuresEn: document.getElementById('pkgFeaturesEn')?.value || '',
       visible: document.getElementById('pkgVisible').checked,
       featured: true
     };

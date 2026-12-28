@@ -58,18 +58,21 @@
     // Card button exists ONLY while a card provider is switched on in the admin
     // panel (Paymob / Stripe toggles). No "coming soon" placeholder.
     const cardShown = isIndividual && enabled;
+    const en = !!(opts && opts.lang === 'en');
     const walletShown = isIndividual && walletOn;
     if (stripeBtn) {
       stripeBtn.style.display = cardShown ? '' : 'none';
       stripeBtn.disabled = !enabled;
-      stripeBtn.textContent = provider === 'paymob'
-        ? '💳 الدفع الإلكتروني — فيزا / محفظة'
-        : '💳 الدفع بالفيزا — تفعيل فوري';
+      stripeBtn.textContent = en
+        ? '💳 Pay by card — instant activation'
+        : (provider === 'paymob' ? '💳 الدفع الإلكتروني — فيزا / محفظة' : '💳 الدفع بالفيزا — تفعيل فوري');
     }
     if (stripeHint) {
       if (cardShown || walletShown) {
         stripeHint.style.display = 'block';
-        stripeHint.textContent = '✨ بعد الدفع — البطاقات تُفعَّل تلقائياً في حسابك';
+        stripeHint.textContent = en
+          ? '✨ After payment your cards are activated in your account automatically'
+          : '✨ بعد الدفع — البطاقات تُفعَّل تلقائياً في حسابك';
       } else {
         stripeHint.style.display = 'none';
         stripeHint.textContent = '';

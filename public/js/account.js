@@ -244,6 +244,7 @@
       currency: orderMeta.currency || 'USD',
       sessionsCount: Number(orderMeta.sessionsCount) || 5,
       createdAt: orderMeta.createdAt || Date.now(),
+      paymentMethod: /^(whatsapp|stripe|paymob|tpay)$/.test(orderMeta.paymentMethod || '') ? orderMeta.paymentMethod : 'whatsapp',
     });
   }
 

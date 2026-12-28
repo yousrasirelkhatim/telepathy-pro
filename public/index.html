@@ -1018,6 +1018,8 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
         <a href="#faq" data-i18n="footer_faq">الأسئلة الشائعة</a>
         <a href="/my" data-i18n="nav_account">حسابي</a>
         <a href="/play" data-i18n="hero_cta_start">ابدأ اللعب</a>
+        <a href="/terms" id="footerTermsLink" data-i18n="footer_terms">الشروط والأحكام</a>
+        <a href="/privacy" id="footerPrivacyLink" data-i18n="footer_privacy_link">سياسة الخصوصية</a>
       </div>
       <div class="footer-contact" id="footerContact">
         <strong class="footer-heading" data-i18n="footer_contact">تواصل معنا</strong>
@@ -1060,7 +1062,7 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
           <p style="font-size:.78rem;color:var(--text-dim);margin-top:8px;text-align:center" data-i18n="buy_otp_hint">اضغط إرسال — قد يظهر تحقق Google</p>
         </div>
         <div id="buyStepOtp" class="hidden">
-          <p id="buyOtpHint" style="font-size:.88rem;color:var(--text-muted);margin-bottom:10px;text-align:center">أدخل الرمز المرسل لهاتفك</p>
+          <p id="buyOtpHint" data-i18n="buy_otp_sent" style="font-size:.88rem;color:var(--text-muted);margin-bottom:10px;text-align:center">أدخل الرمز المرسل لهاتفك</p>
           <label for="buyAuthOtp" data-i18n="buy_otp_l">رمز SMS (6 أرقام)</label>
           <input id="buyAuthOtp" class="buy-otp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••" />
           <button type="button" class="btn btn-primary" id="buyVerifyOtpBtn" style="width:100%" data-i18n="buy_verify">✓ تأكيد</button>
@@ -1102,12 +1104,13 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
 
         <button id="placeOrderBtn" type="button" class="hidden" aria-hidden="true"></button>
         <div class="pay-methods" id="payMethods">
-          <button type="button" class="btn btn-primary" id="payTpayBtn" onclick="placeOrderWallet()" style="display:none">📱 الدفع بالمحفظة — فودافون كاش · أورانج · اتصالات · WE</button>
-          <button type="button" class="btn btn-primary" id="payStripeBtn" onclick="placeOrderStripe()" style="display:none">💳 الدفع بالفيزا — تفعيل فوري</button>
-          <div class="pay-divider" style="display:none">أو</div>
-          <button type="button" class="btn btn-secondary" id="payWhatsAppBtn" onclick="placeOrderWhatsApp()">📱 الدفع عبر واتساب</button>
+          <button type="button" class="btn btn-primary" id="payTpayBtn" onclick="placeOrderWallet()" style="display:none" data-i18n="pay_wallet">📱 الدفع بالمحفظة — فودافون كاش · أورانج · اتصالات · WE</button>
+          <button type="button" class="btn btn-primary" id="payStripeBtn" onclick="placeOrderStripe()" style="display:none" data-i18n="pay_card">💳 الدفع بالفيزا — تفعيل فوري</button>
+          <div class="pay-divider" style="display:none" data-i18n="pay_or">أو</div>
+          <button type="button" class="btn btn-secondary" id="payWhatsAppBtn" onclick="placeOrderWhatsApp()" data-i18n="pay_whatsapp">📱 الدفع عبر واتساب</button>
         </div>
-        <p id="payStripeHint" style="font-size:.78rem;color:var(--text-dim);margin-top:10px;text-align:center;display:none">✨ بعد الدفع بالبطاقة — البطاقات تُفعَّل تلقائياً في حسابك</p>
+        <p class="buy-terms" id="buyTermsNote" style="font-size:.76rem;color:var(--text-dim);margin-top:10px;text-align:center"><span data-i18n="buy_terms_1">بإتمام الطلب أنت توافق على</span> <a href="/terms" target="_blank" data-i18n="footer_terms">الشروط والأحكام</a> <span data-i18n="buy_terms_2">و</span> <a href="/privacy" target="_blank" data-i18n="footer_privacy_link">سياسة الخصوصية</a></p>
+        <p id="payStripeHint" data-i18n="pay_card_hint" style="font-size:.78rem;color:var(--text-dim);margin-top:10px;text-align:center;display:none">✨ بعد الدفع بالبطاقة — البطاقات تُفعَّل تلقائياً في حسابك</p>
       </div>
 
     <div class="code-msg" id="orderMsg" style="margin-top:12px"></div>
@@ -1122,7 +1125,7 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
       <button type="button" class="btn btn-secondary" style="width:100%;margin-bottom:10px" onclick="copyOrderId()" data-i18n="order_copy_id">📋 نسخ رقم الطلب</button>
       <p class="code-msg" id="orderSuccessMsg" style="margin-bottom:10px"></p>
       <a id="waLink" href="#" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%;display:inline-flex;justify-content:center" data-i18n="wa_follow">📱 متابعة على واتساب</a>
-      <a href="/my" class="btn btn-secondary" style="width:100%;display:inline-flex;justify-content:center;margin-top:10px">👤 افتح حسابي /my</a>
+      <a href="/my" class="btn btn-secondary" style="width:100%;display:inline-flex;justify-content:center;margin-top:10px" data-i18n="open_my">👤 افتح حسابي /my</a>
       <ol style="text-align:right;margin:18px 0 0;padding-inline-start:20px;font-size:.88rem;color:var(--text-muted);line-height:1.75">
         <li data-i18n="order_step1">بعد الدفع — بطاقاتك في «بطاقاتي» داخل /my</li>
         <li data-i18n="order_step2">اضغط «ابدأ تحدي» وادعُ صديقك برابط الغرفة</li>
@@ -1137,10 +1140,10 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
-<script src="/js/codes.js?v=116"></script>
+<script src="/js/codes.js?v=117"></script>
 <script src="/js/phone-auth.js?v=115"></script>
-<script src="/js/account.js?v=118"></script>
-<script src="/js/payments.js?v=117"></script>
+<script src="/js/account.js?v=119"></script>
+<script src="/js/payments.js?v=118"></script>
 <script>
   TPCodes.init();
 
@@ -1168,6 +1171,11 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
       pricing_label: 'الباقة', pricing_title: 'باقة واحدة تكفيك',
       pricing_sub: 'دفعة واحدة · بدون اشتراك · بطاقاتك تظهر في «حسابي»',
       pkg_loading: '⏳ جاري تحميل الباقات...', pkg_empty: 'لا توجد باقات حالياً.', order_default: 'اطلب الآن',
+      page_title: 'تحدي التخاطر — Telepathy Challenge | اكتشفوا توافق عقولكم',
+      buy_otp_sent: 'أدخل الرمز المرسل لهاتفك', buy_otp_sent_to: 'أدخل الرمز المرسل إلى ',
+      pay_wallet: '📱 الدفع بالمحفظة — فودافون كاش · أورانج · اتصالات · WE', pay_card: '💳 الدفع بالفيزا — تفعيل فوري', pay_card_hint: '✨ بعد الدفع — البطاقات تُفعَّل تلقائياً في حسابك',
+      footer_terms: 'الشروط والأحكام', footer_privacy_link: 'سياسة الخصوصية', buy_terms_1: 'بإتمام الطلب أنت توافق على', buy_terms_2: 'و',
+      pay_or: 'أو', pay_whatsapp: '📱 الدفع عبر واتساب', open_my: '👤 افتح حسابي /my',
       how_label: 'خطوات بسيطة', how_title: 'كيف يعمل؟',
       step1_h: 'اطلب باقتك', step1_p: 'اختر الباقة وسجّل طلبك. بعد الدفع تُفعّل بطاقاتك في حسابك.',
       step2_h: 'ادخل حسابك', step2_p: 'افتح /my — سجّل دخول برقم الواتساب + رمز SMS.',
@@ -1248,6 +1256,11 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
       pricing_label: 'Package', pricing_title: 'One package, all you need',
       pricing_sub: 'One payment · No subscription · Your cards appear in My Account',
       pkg_loading: '⏳ Loading packages...', pkg_empty: 'No packages available.', order_default: 'Order now',
+      page_title: 'Telepathy Challenge — How in sync are your minds?',
+      buy_otp_sent: 'Enter the code sent to your phone', buy_otp_sent_to: 'Enter the code sent to ',
+      pay_wallet: '📱 Pay by mobile wallet — Vodafone Cash · Orange · Etisalat · WE', pay_card: '💳 Pay by card — instant activation', pay_card_hint: '✨ After payment your cards are activated in your account automatically',
+      footer_terms: 'Terms & conditions', footer_privacy_link: 'Privacy policy', buy_terms_1: 'By placing the order you agree to the', buy_terms_2: 'and',
+      pay_or: 'or', pay_whatsapp: '📱 Pay via WhatsApp', open_my: '👤 Open my account /my',
       how_label: 'Simple steps', how_title: 'How it works?',
       step1_h: 'Order your package', step1_p: 'Pick the package and place your order. After payment your cards appear in your account.',
       step2_h: 'Tap & start', step2_p: 'Open the link, enter your name and photo, invite your friend from inside the game.',
@@ -1313,6 +1326,7 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
 
   function applyI18n(){
     document.documentElement.lang = lang;
+    document.title = t('page_title');
     document.documentElement.dir = (lang === 'en') ? 'ltr' : 'rtl';
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
@@ -1327,9 +1341,10 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
     if (tg) tg.textContent = (lang === 'en') ? 'العربية' : 'English';
     const enterBtn = document.getElementById('enterCodeBtn');
     if (enterBtn) enterBtn.href = '/play?lang=' + lang;
+    document.querySelectorAll('a[href^="/terms"], a[href^="/privacy"]').forEach(el => { el.href = el.getAttribute('href').split('?')[0] + (lang === 'en' ? '?lang=en' : ''); });
     if (lang === 'ar' && LANDING_SETTINGS) applyLandingSettings(LANDING_SETTINGS);
   }
-  function setLang(l){ lang = (l === 'en') ? 'en' : 'ar'; try { localStorage.setItem('tp_lang', lang); } catch(_) {} applyI18n(); }
+  function setLang(l){ lang = (l === 'en') ? 'en' : 'ar'; try { localStorage.setItem('tp_lang', lang); } catch(_) {} applyI18n(); if (window.__tpRerenderLang) window.__tpRerenderLang(); }
   function toggleLang(){ setLang(lang === 'en' ? 'ar' : 'en'); }
   window.setLang = setLang; window.toggleLang = toggleLang;
   (function initLang(){
@@ -1418,6 +1433,7 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
       stripeEnabled: paySettings.stripeEnabled,
       tpayEnabled: paySettings.tpayEnabled,
       codesCount: CURRENT_PACKAGE && CURRENT_PACKAGE.codesCount,
+      lang,
     });
   }
 
@@ -1444,7 +1460,7 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
     setBuyMsg('جاري إرسال الرمز...', true);
     try {
       const res = await TPPhoneAuth.sendOtp(phone, 'buySendOtpBtn', '20', { size: 'invisible' });
-      document.getElementById('buyOtpHint').textContent = 'أدخل الرمز المرسل إلى ' + res.masked;
+      document.getElementById('buyOtpHint').textContent = t('buy_otp_sent_to') + res.masked;
       showBuyStep('otp');
       setBuyMsg('✓ تم إرسال الرمز', true);
       document.getElementById('buyAuthOtp')?.focus();
@@ -1659,7 +1675,18 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
     return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
   function currencySymbol(c) {
-    return ({USD:'$', EUR:'€', SAR:'ر.س', AED:'د.إ', EGP:'ج.م', QAR:'ر.ق', KWD:'د.ك'})[String(c||'').toUpperCase()] || (c || '$');
+    const code = String(c||'').toUpperCase();
+    if (lang === 'en') return ({USD:'$', EUR:'€'})[code] || code || '$';
+    return ({USD:'$', EUR:'€', SAR:'ر.س', AED:'د.إ', EGP:'ج.م', QAR:'ر.ق', KWD:'د.ك'})[code] || (c || '$');
+  }
+  // Package text in the page language; English falls back to the built-in
+  // English copy for the single package until the admin fills it in.
+  function pkgText(p, field) {
+    if (lang !== 'en') return p[field] || '';
+    const en = p[field + 'En'];
+    if (en) return en;
+    const fb = (TPCodes.PACKAGE_EN_FALLBACK || {})[field + 'En'];
+    return (p.id === 'individual' && fb) ? fb : (p[field] || '');
   }
   function renderPackages() {
     const grid = document.getElementById('pricingGrid');
@@ -1679,19 +1706,19 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
     }
     grid.innerHTML = visible.map(p => {
       const sym = currencySymbol(p.currency || SETTINGS.currency);
-      const features = String(p.features||'').split(/\r?\n/).filter(Boolean)
+      const features = String(pkgText(p, 'features')).split(/\r?\n/).filter(Boolean)
         .map(f => `<li>${escapeHtml(f)}</li>`).join('');
       const badge = p.badge ? `<div class="badge-pop">${escapeHtml(p.badge)}</div>` : '';
       const btnClass = p.featured ? 'btn-primary' : 'btn-secondary';
       return `<div class="price-card${p.featured ? ' popular':''}">
         ${badge}
         <div class="price-icon">${escapeHtml(p.icon || '📦')}</div>
-        <div class="price-name">${escapeHtml(p.name)}</div>
-        <div class="price-desc">${escapeHtml(p.desc || '')}</div>
+        <div class="price-name">${escapeHtml(pkgText(p, 'name'))}</div>
+        <div class="price-desc">${escapeHtml(pkgText(p, 'desc'))}</div>
         <div><span class="price-amount">${Number(p.price)||0}</span><span class="price-currency"> ${sym}</span></div>
-        <div class="price-unit">${escapeHtml(p.unitNote || '')}</div>
+        <div class="price-unit">${escapeHtml(pkgText(p, 'unitNote'))}</div>
         <ul class="price-features">${features}</ul>
-        <button class="btn ${btnClass}" data-buy="${escapeHtml(p.id)}">${escapeHtml(p.buttonText || t('order_default'))}</button>
+        <button class="btn ${btnClass}" data-buy="${escapeHtml(p.id)}">${escapeHtml(pkgText(p, 'buttonText') || t('order_default'))}</button>
       </div>`;
     }).join('');
 
@@ -1702,8 +1729,9 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
         if (!pkg) return;
         const sym = currencySymbol(pkg.currency || SETTINGS.currency);
         CURRENT_PACKAGE = pkg;
-        document.getElementById('buyDesc').innerHTML = `<b>${escapeHtml(pkg.name)}</b> — ${Number(pkg.price)||0} ${sym}` +
-          (pkg.unitNote ? `<br><span style="color:var(--text-dim);font-size:.88em">${escapeHtml(pkg.unitNote)}</span>` : '');
+        const unit = pkgText(pkg, 'unitNote');
+        document.getElementById('buyDesc').innerHTML = `<b>${escapeHtml(pkgText(pkg, 'name'))}</b> — ${Number(pkg.price)||0} ${sym}` +
+          (unit ? `<br><span style="color:var(--text-dim);font-size:.88em">${escapeHtml(unit)}</span>` : '');
         document.getElementById('waLink').href = TPCodes.whatsappLink(SETTINGS.whatsappNumber, pkg.whatsappMsg || '');
         document.getElementById('orderMsg').textContent = '';
         openBuyModal();
@@ -1832,7 +1860,9 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
     const brand   = String(s.brandName   || defaults.brandName   || 'Teleplay').trim();
     const phone   = String(s.contactPhone   || defaults.contactPhone   || '').trim();
     const email   = String(s.contactEmail   || defaults.contactEmail   || '').trim();
-    const address = String(s.contactAddress || defaults.contactAddress || '').trim();
+    const address = String((lang === 'en'
+      ? (s.contactAddressEn || defaults.contactAddressEn)
+      : '') || s.contactAddress || defaults.contactAddress || '').trim();
     const company = String(s.companyName    || defaults.companyName    || '').trim();
     const compUrl = String(s.companyUrl     || defaults.companyUrl     || '').trim();
     const year    = String(s.copyrightYear  || defaults.copyrightYear  || new Date().getFullYear()).trim();
@@ -1906,6 +1936,7 @@ html[lang="en"] input, html[lang="en"] textarea { font-family:'Inter','Tajawal',
       renderPackages();
     }
     renderFaqDynamic();
+    window.__tpRerenderLang = () => { applyFooter(SETTINGS); renderPackages(); renderFaqDynamic(); };
   }
   loadLanding();
 

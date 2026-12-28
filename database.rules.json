@@ -198,6 +198,11 @@
         "visible":       { ".validate": "newData.isBoolean()" },
         "whatsappMsg":   { ".validate": "newData.isString() && newData.val().length <= 200" },
         "unitNote":      { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "nameEn":        { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "descEn":        { ".validate": "newData.isString() && newData.val().length <= 200" },
+        "featuresEn":    { ".validate": "newData.isString() && newData.val().length <= 1000" },
+        "buttonTextEn":  { ".validate": "newData.isString() && newData.val().length <= 30" },
+        "unitNoteEn":    { ".validate": "newData.isString() && newData.val().length <= 60" },
         "$other":        { ".validate": false }
       }
     },
@@ -300,6 +305,7 @@
           "sessionsCount": { ".validate": "newData.isNumber() && newData.val() >= 1" },
           "createdAt": { ".validate": "newData.isNumber()" },
           "fulfilledAt": { ".validate": "newData.isNumber()" },
+          "paymentMethod": { ".validate": "newData.isString() && newData.val().matches(/^(whatsapp|stripe|paymob|tpay)$/)" },
           "$other": { ".validate": false }
         }
       }
@@ -421,6 +427,7 @@
       "contactPhone":   { ".validate": "newData.isString() && newData.val().length <= 40" },
       "contactEmail":   { ".validate": "newData.isString() && newData.val().length <= 80" },
       "contactAddress": { ".validate": "newData.isString() && newData.val().length <= 240" },
+      "contactAddressEn": { ".validate": "newData.isString() && newData.val().length <= 240" },
       "companyName":    { ".validate": "newData.isString() && newData.val().length <= 60" },
       "companyUrl":     { ".validate": "newData.isString() && newData.val().length <= 200" },
       "copyrightYear":  { ".validate": "newData.isString() && newData.val().length <= 10" },
