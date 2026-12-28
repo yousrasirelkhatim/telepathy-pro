@@ -311,8 +311,6 @@
       <button class="tab" data-tab="generate">⚡ توليد أكواد</button>
       <button class="tab" data-tab="list">📋 قائمة الأكواد</button>
       <button class="tab admin-only hidden" data-tab="accounts">👥 الحسابات</button>
-      <button class="tab admin-only hidden" data-tab="resellers">🤝 الوكلاء</button>
-      <button class="tab admin-only hidden" data-tab="pricing">💵 تسعير الأكواد</button>
       <button class="tab admin-only hidden" data-tab="packages">⚙️ الإعدادات والباقات</button>
       <button class="tab admin-only hidden" data-tab="marketing">🎯 التسويق</button>
       <button class="tab reseller-only hidden" data-tab="wallet">💼 محفظتي</button>
@@ -348,8 +346,8 @@
         </div>
       </div>
 
-      <!-- Operations log (admin only) -->
-      <div class="panel admin-only hidden">
+      <!-- Operations log (resellers removed — kept hidden) -->
+      <div class="panel admin-only hidden" style="display:none">
         <div class="panel-h">
           <h2>📜 سجلّ عمليات الوكلاء <span style="color:rgba(255,255,255,.4);font-size:.85rem;font-weight:400" id="opsLogCount">(0)</span></h2>
           <button class="btn btn-ghost btn-sm" onclick="loadOpsLog()">🔄 تحديث</button>
@@ -429,14 +427,13 @@
               <option value="">كل الأدوار</option>
               <option value="customer">عملاء</option>
               <option value="pending_staff">بانتظار التفعيل</option>
-              <option value="reseller">وكلاء</option>
               <option value="admin">مديرون</option>
             </select>
             <button class="btn btn-ghost btn-sm" onclick="loadAccounts()">🔄</button>
           </div>
         </div>
         <p style="margin:-4px 0 14px;color:rgba(255,255,255,.55);font-size:.85rem;line-height:1.7">
-          إدارة كاملة: <b>تعديل</b> · <b>ترقية وكيل/مدير</b> · <b>حذف</b>. كل من يسجّل في <b>/my</b> يظهر هنا.
+          إدارة كاملة: <b>تعديل</b> · <b>ترقية مدير</b> · <b>حذف</b>. كل من يسجّل في <b>/my</b> يظهر هنا.
           <br>بعد تفعيل الطلب تظهر <b>بطاقات الجلسات</b> داخل كل حساب — نفس ما يراه العميل في <b>/my</b>.
         </p>
         <div style="margin-bottom:12px">
@@ -459,7 +456,7 @@
           <div><label>الدور / الصلاحية</label>
             <select id="acctRole" onchange="toggleResellerFields()">
               <option value="customer">👤 عميل</option>
-              <option value="reseller">🤝 وكيل</option>
+              <option value="reseller" hidden>🤝 وكيل</option>
               <option value="admin">🛡 مدير (صلاحيات كاملة)</option>
             </select>
           </div>
@@ -490,7 +487,7 @@
           <button class="btn btn-ghost" onclick="closeAccountModal()">إلغاء</button>
         </div>
         <p style="margin-top:12px;font-size:.78rem;color:rgba(255,255,255,.4);line-height:1.6">
-          المدير: دخول /admin + كل الصلاحيات. الوكيل: توليد أكواد + محفظة. العميل: /my فقط.
+          المدير: دخول /admin + كل الصلاحيات. العميل: /my فقط.
         </p>
       </div>
     </div>
@@ -579,7 +576,7 @@
           <div><label>عنوان Hero (H1)</label><input type="text" id="setHeroTitle" placeholder="هل تفكران بنفس الطريقة؟" /></div>
           <div><label>وسم Hero</label><input type="text" id="setHeroBadge" placeholder="✨ الإصدار الجديد 2026" /></div>
           <div style="grid-column:1/-1"><label>شرائح Hero (افصل بـ |)</label><input type="text" id="setHeroStats" placeholder="⚡ يبدأ فوري | 📱 يعمل على الجوال | 🎁 5 تحديات" /></div>
-          <div style="grid-column:1/-1"><label>رسالة واتساب للأعمال</label><input type="text" id="setBizMsg" placeholder="أرغب بمعرفة المزيد عن باقات الأعمال" /></div>
+          <div style="display:none"><label>رسالة واتساب للأعمال</label><input type="text" id="setBizMsg" placeholder="أرغب بمعرفة المزيد عن باقات الأعمال" /></div>
         </div>
 
         <h3 style="margin:22px 0 10px;font-size:1rem">معلومات التواصل — تظهر في تذييل الموقع</h3>
