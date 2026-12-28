@@ -281,42 +281,21 @@
   }
 
   // ============== Packages (Landing page) ==============
+  // Single package (v2): one code = 5 sessions, one-time purchase.
+  // The server (functions/catalog.js) re-reads packages/individual for the
+  // real price — this default only seeds/renders when the DB is empty.
   const DEFAULT_PACKAGES = [
     {
       id: 'individual',
       name: 'فردي', icon: '💝',
       desc: 'مثالي لأمسية ممتعة مع الشريك أو صديق',
-      price: 499, currency: 'EGP',
+      price: 150, currency: 'EGP',
       codesCount: 1, sessionsPerCode: 5,
-      unitNote: 'دفعة واحدة',
+      unitNote: 'دفعة واحدة — بدون اشتراك',
       features: '5 جلسات تحدي كاملة\nبطاقة نتيجة قابلة للتنزيل\nقوالب تصميم متعددة\nصلاحية الكود سنة كاملة',
-      badge: '', featured: false,
+      badge: '', featured: true,
       buttonText: 'اشترِ الآن', order: 1, visible: true,
-      whatsappMsg: 'أرغب بشراء كود فردي (5 جلسات - 499 ج.م)'
-    },
-    {
-      id: 'business-50',
-      name: 'باقة شركات صغيرة', icon: '🏪',
-      desc: 'لمطاعم، كافيهات، ومتاجر صغيرة',
-      price: 9999, currency: 'EGP',
-      codesCount: 50, sessionsPerCode: 5,
-      unitNote: '50 كود — توفير 60%',
-      features: '50 كود، كل كود = 5 جلسات\nإجمالي 250 جلسة لعميلكم\nلوحة إدارة الأكواد\nإمكانية تخصيص اسم البزنس على البطاقة\nدعم فني مباشر',
-      badge: '⭐ الأكثر طلباً', featured: true,
-      buttonText: 'طلب الباقة', order: 2, visible: true,
-      whatsappMsg: 'أرغب بطلب باقة شركات (50 كود - 9999 ج.م)'
-    },
-    {
-      id: 'business-100',
-      name: 'باقة شركات كبرى', icon: '🏬',
-      desc: 'للمولات، الفنادق، وسلاسل المطاعم',
-      price: 17499, currency: 'EGP',
-      codesCount: 100, sessionsPerCode: 5,
-      unitNote: '100 كود — توفير 65%',
-      features: '100 كود، إجمالي 500 جلسة\nلوحة إدارة وتقارير شاملة\nاسم وشعار البزنس على البطاقة\nQR لكل كود لطباعته\nأولوية في الدعم',
-      badge: '', featured: false,
-      buttonText: 'طلب الباقة', order: 3, visible: true,
-      whatsappMsg: 'أرغب بطلب باقة شركات كبرى (100 كود - 17499 ج.م)'
+      whatsappMsg: 'أرغب بشراء كود (5 جلسات - 150 جنيه مصري)'
     }
   ];
 
@@ -389,9 +368,13 @@
     companyUrl: 'https://ineed4ecommerce.online/',
     copyrightYear: '2026',
     // Marketing / single-package toggles (v1)
-    singlePackageMode: false,
+    singlePackageMode: true,
     promoEnabled: true,
     featuredPackageId: '',
+    // TPAY Mobile wallets (Egypt, one-time). Keys live ONLY on the server.
+    tpayEnabled: false,
+    tpaySdkUrl: '',
+    tpayCatalog: '',
   };
   async function getSettings() {
     const fb = ensureFirebase(); if (!fb) return { ...DEFAULT_SETTINGS };
@@ -403,12 +386,13 @@
       stripeEnabled: raw.stripeEnabled === true || raw.stripeEnabled === 'true',
       paymobEnabled: raw.paymobEnabled === true || raw.paymobEnabled === 'true',
       singlePackageMode: raw.singlePackageMode === true || raw.singlePackageMode === 'true',
+      tpayEnabled: raw.tpayEnabled === true || raw.tpayEnabled === 'true',
       promoEnabled: raw.promoEnabled !== false && raw.promoEnabled !== 'false',
     };
   }
   async function setSettings(s) {
     const fb = ensureFirebase(); if (!fb) return;
-    const BOOL_KEYS = new Set(['stripeEnabled', 'paymobEnabled', 'singlePackageMode', 'promoEnabled']);
+    const BOOL_KEYS = new Set(['stripeEnabled', 'paymobEnabled', 'singlePackageMode', 'promoEnabled', 'tpayEnabled']);
     const clean = {};
     Object.keys(DEFAULT_SETTINGS).forEach(k => {
       if (s[k] === undefined) return;

@@ -1,0 +1,29 @@
+/* Wallet (TPAY) checkout pages — same visual language as payment-success.html */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',sans-serif;background:radial-gradient(ellipse 120% 80% at 50% -20%,#2d1b69 0%,#0a0618 55%);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.box{max-width:440px;width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:32px 24px;text-align:center;backdrop-filter:blur(12px)}
+.icon{font-size:3rem;margin-bottom:12px}
+h1{font-size:1.5rem;margin-bottom:10px}
+.sub{color:rgba(255,255,255,.65);line-height:1.7;font-size:.95rem;margin-bottom:20px}
+.summary{background:rgba(168,85,247,.10);border:1px solid rgba(168,85,247,.30);border-radius:16px;padding:14px 16px;margin-bottom:18px;text-align:start}
+.summary .row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:.95rem}
+.summary .row span{color:rgba(255,255,255,.65)}
+.summary .row.total{border-top:1px solid rgba(255,255,255,.12);margin-top:6px;padding-top:10px}
+/* Egypt operator policy: service fee must be bold and red, written as "Egyptian Pounds". */
+.price{color:#ff3b3b;font-weight:800;font-size:1.15rem}
+label{display:block;text-align:start;margin:14px 0 6px;font-size:.85rem;font-weight:700;color:rgba(255,255,255,.8)}
+select,input{width:100%;padding:13px 14px;font-size:1rem;font-family:inherit;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;outline:none}
+select:focus,input:focus{border-color:#a855f7;box-shadow:0 0 0 3px rgba(168,85,247,.25)}
+select option{color:#111}
+#pin-input{text-align:center;letter-spacing:.5em;font-size:1.4rem;font-weight:800}
+.btn{display:inline-flex;align-items:center;justify-content:center;width:100%;padding:14px;border-radius:14px;text-decoration:none;font-weight:700;font-size:1rem;font-family:inherit;margin-top:14px;border:none;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff}
+.secondary{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.12)}
+.msg{min-height:22px;margin-top:14px;font-size:.9rem;line-height:1.6}
+.msg.ok{color:#4ade80}
+.msg.err{color:#fca5a5}
+.msg.wait{color:#fbbf24}
+.disclaimer{margin-top:16px;font-size:.78rem;line-height:1.7;color:rgba(255,255,255,.55);text-align:start}
+.disclaimer b{color:#ff3b3b}
+[hidden]{display:none!important}

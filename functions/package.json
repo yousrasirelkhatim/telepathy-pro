@@ -1,8 +1,11 @@
 {
   "name": "telepathy-functions",
-  "description": "Payments (Paymob + Stripe), promo/affiliate settlement, and order auto-fulfillment for Teleplay",
+  "description": "Payments (Paymob + Stripe + TPAY wallets), promo/affiliate settlement, and order auto-fulfillment for Teleplay",
   "engines": { "node": "20" },
   "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  },
   "dependencies": {
     "firebase-admin": "^12.7.0",
     "firebase-functions": "^6.6.0",

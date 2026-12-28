@@ -238,7 +238,7 @@
           ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (data.parent().child('phoneKey').exists() && root.child('phoneIndex').child(data.parent().child('phoneKey').val()).child('authUid').val() === auth.uid && data.parent().child('status').val() === 'pending' && newData.val() === auth.uid))",
           ".validate": "newData.isString() && newData.val().length <= 64"
         },
-        "paymentMethod": { ".validate": "newData.isString() && newData.val().matches(/^(whatsapp|stripe|paymob)$/)" },
+        "paymentMethod": { ".validate": "newData.isString() && newData.val().matches(/^(whatsapp|stripe|paymob|tpay)$/)" },
         "paymentStatus": { ".validate": "newData.isString() && newData.val().matches(/^(pending|paid|failed)$/)" },
         "stripeSessionId": { ".validate": "newData.isString() && newData.val().length <= 120" },
         "stripePaymentIntentId": { ".validate": "newData.isString() && newData.val().length <= 120" },
@@ -253,6 +253,9 @@
         "discountAmount":     { ".validate": "newData.isNumber() && newData.val() >= 0" },
         "affiliateId":        { ".validate": "newData.isString() && newData.val().length <= 64" },
         "affiliateCommission":{ ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "tpayTransactionId":  { ".validate": "newData.isString() && newData.val().length <= 64" },
+        "tpayStatusCode":     { ".validate": "newData.isString() && newData.val().length <= 64" },
+        "tpayReview":         { ".validate": "newData.isString() && newData.val().length <= 64" },
         "$other": { ".validate": false }
       }
     },
@@ -376,6 +379,26 @@
       }
     },
 
+    "fulfillmentLocks": {
+      ".read": false,
+      ".write": false
+    },
+
+    "tpayTxnIndex": {
+      ".read":  "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": false
+    },
+
+    "tpayNotifications": {
+      ".read":  "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": false
+    },
+
+    "tpayReviews": {
+      ".read":  "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": false
+    },
+
     "settings": {
       ".read":  true,
       ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
@@ -404,6 +427,9 @@
       "singlePackageMode": { ".validate": "newData.isBoolean()" },
       "promoEnabled":      { ".validate": "newData.isBoolean()" },
       "featuredPackageId": { ".validate": "newData.isString() && newData.val().length <= 64" },
+      "tpayEnabled":       { ".validate": "newData.isBoolean()" },
+      "tpaySdkUrl":        { ".validate": "newData.isString() && newData.val().length <= 300 && (newData.val() === '' || newData.val().beginsWith('https://'))" },
+      "tpayCatalog":       { ".validate": "newData.isString() && newData.val().length <= 80" },
       "$other":         { ".validate": false }
     },
 

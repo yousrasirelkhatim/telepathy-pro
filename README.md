@@ -66,13 +66,28 @@ database.rules.json              ← RTDB security rules (schema-validated)
 
 ```
 Buy modal → phone OTP → createOrder (RTDB, status=pending)
-  → createPaymobCheckout / createStripeCheckout   ← promo validated+applied HERE (server-side)
+  → createPaymobCheckout / createStripeCheckout / prepareTpayCheckout
+       ← price re-read from packages/individual (functions/catalog.js),
+         THEN promo validated+applied (server-side). order.price from the
+         browser is never charged.
   → gateway redirect → customer pays
   → webhook (HMAC/signature verified, transactional dedupe)
   → fulfillPaidOrder → provisionFromOrder → session cards in userData/{phoneKey}
   → settleAffiliateForOrder (idempotent via orderPromoIndex) → affiliate commission
 payment-success.html additionally calls claimOrderFulfillment as a webhook backup.
+fulfillPaidOrder holds fulfillmentLocks/{orderId} so racing callers provision once.
 ```
+
+**Single package.** One product: `packages/individual` (default 150 EGP, 1 code
+= 5 sessions, one-time). Change the price from the admin panel → Packages; the
+server picks it up on the next checkout, no deploy. Any other `packageId` is
+rejected at checkout.
+
+**TPAY wallets (Egypt).** `/wallet-pay` → `/wallet-verify` (Vodafone Cash,
+Orange, Etisalat, WE). Cards are issued only when BOTH the SDK's transactionId
+(`confirmTpayPayment`) and TPAY's digest-signed `TransactionStatusUpdate`
+(`tpayWebhook`) agree on amount, currency and catalog. Setup and open questions:
+[docs/TPAY.md](docs/TPAY.md).
 
 ### Key RTDB nodes
 
@@ -87,7 +102,8 @@ payment-success.html additionally calls claimOrderFulfillment as a webhook backu
 | `promoCodes/{CODE}` | **admin only** | Discount + commission config (validated via `applyPromoCode` callable) |
 | `affiliates/{id}` | admin only | Marketer totals + payouts |
 | `promoUses/`, `affiliatePayouts/` | admin read | Append-only audit logs |
-| `paymobProcessed/`, `stripeProcessed/`, `orderPromoIndex/` | server only | Webhook idempotency guards |
+| `paymobProcessed/`, `stripeProcessed/`, `orderPromoIndex/`, `fulfillmentLocks/` | server only | Webhook idempotency guards |
+| `tpayTxnIndex/`, `tpayNotifications/`, `tpayReviews/` | admin read, server write | TPAY transaction ↔ order binding, verified callbacks, amount mismatches |
 
 ---
 
@@ -117,7 +133,7 @@ firebase deploy --project four-fruits-fun     # hosting + database + functions
 See `functions/.env.example`. Set with `firebase functions:secrets:set NAME`:
 `PAYMOB_SECRET_KEY`, `PAYMOB_HMAC_SECRET`, `PAYMOB_PUBLIC_KEY`,
 `PAYMOB_INTEGRATION_IDS`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
-`ADMIN_PHONES`, `APP_ORIGIN`.
+`ADMIN_PHONES`, `APP_ORIGIN`, `TPAY_PUBLIC_KEY`, `TPAY_PRIVATE_KEY`.
 
 To rotate the Paymob account safely use `scripts/switch-paymob-account.sh`
 (reads keys from a local git-ignored file, never from chat/shell history).
@@ -129,6 +145,12 @@ To rotate the Paymob account safely use `scripts/switch-paymob-account.sh`
 - Functions: redeploy from the snapshot branch
 
 ## Testing (local, no credentials needed)
+
+Unit + flow tests for pricing and TPAY (in-memory RTDB, no emulator):
+
+```bash
+cd functions && npm test     # node --test — 29 tests
+```
 
 `scripts/e2e-emulator-test.sh` runs a full integration suite against the
 Firebase emulators — the **actual** functions code, database rules, and RTDB:
